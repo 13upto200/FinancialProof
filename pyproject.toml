@@ -2,7 +2,7 @@
 name = "financial-proof"
 version = "1.0.0"
 description = "Finanz-Analyse Web-App mit ML-gestützter Marktanalyse"
-authors = [{ name = "Lukas Geiger", email = "lukasgeiger@googlemail.com" }]
+authors = [{ name = "Lukas Geiger", email = "kontakt@lukas-geiger-ai.de" }]
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"]

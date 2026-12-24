@@ -6,13 +6,8 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://python.org)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.x-red.svg)](https://streamlit.io)
-[![Pytest](https://img.shields.io/badge/Pytest-218%2B%20bestanden-brightgreen.svg)](#15-testing-verification)
-[![Web Companion](https://img.shields.io/badge/Web%20Companion-151%20bestanden-brightgreen.svg)](#12-offline-pwa-companion)
-[![Drittanbieter: Geprüft](https://img.shields.io/badge/Drittanbieter-Gepr%C3%BCft-blue.svg)](THIRD_PARTY_LICENSES.md)
 [![Marketing: Log](https://img.shields.io/badge/Marketing-Log-informational.svg)](MARKETING-LOG.txt)
 [![Ausführung: User Mode](https://img.shields.io/badge/Ausf%C3%BChrung-RunAsInvoker-brightgreen.svg)](SECURITY.md)
-[![Sicherheits-SLA: 48h](https://img.shields.io/badge/Sicherheits--SLA-48h%20Reaktionszeit-blue.svg)](SECURITY.md)
-[![Datenschutz: Zero-Egress](https://img.shields.io/badge/Datenschutz-100%25%20Lokal%20%7C%20Zero--Egress-brightgreen)](#17-security-privacy)
 [![Local-First](https://img.shields.io/badge/Local--First-Offline--First-success.svg)](#3-architecture)
 [![LLM-Kontext](https://img.shields.io/badge/LLM--Kontext-llms.txt-blue.svg)](llms.txt)
 [![Ökosystem: assistassets-ai](https://img.shields.io/badge/%C3%96kosystem-assistassets--ai-purple)](https://github.com/assistassets-ai)
@@ -39,16 +34,16 @@
 
 ## 🧭 Schnellnavigation
 
-[1. Übersicht](#1-overview) • [2. Funktionen](#2-key-features) • [3. Architektur](#3-architecture) • [4. Lebenszyklus](#4-lifecycle) • [5. Personas](#5-target-personas) • [6. Vergleich](#6-comparison-matrix) • [7. Invarianten](#7-governance-invariants) • [8. Abgrenzung](#8-search-disambiguation) • [9. Screenshots](#9-screenshots) • [10. Setup](#10-installation) • [11. Launcher](#11-windows-launcher) • [12. PWA](#12-offline-pwa-companion) • [13. Konfiguration](#13-configuration) • [14. Struktur](#14-project-structure) • [15. Tests](#15-testing-verification) • [16. SBOM](#16-third-party-licenses) • [17. Sicherheit](#17-security-privacy) • [18. Disclaimer](#18-legal-disclaimer)
+[1. Übersicht](#1-overview) • [2. Funktionen](#2-key-features) • [3. Architektur](#3-architecture) • [4. Lebenszyklus](#4-lifecycle) • [5. Personas](#5-target-personas) • [6. Eigenschaften im Überblick](#6-comparison-matrix) • [7. Invarianten](#7-governance-invariants) • [8. Abgrenzung](#8-search-disambiguation) • [9. Screenshots](#9-screenshots) • [10. Setup](#10-installation) • [11. Launcher](#11-windows-launcher) • [12. PWA](#12-offline-pwa-companion) • [13. Konfiguration](#13-configuration) • [14. Struktur](#14-project-structure) • [15. Tests](#15-testing-verification) • [16. SBOM](#16-third-party-licenses) • [17. Sicherheit](#17-security-privacy) • [18. Disclaimer](#18-legal-disclaimer)
 
 ---
 
 <a id="1-overview"></a><a id="overview"></a>
 ## 1. Übersicht
 
-**FinancialProof** ist eine lokale, offline-fähige Streamlit-Anwendung für die historische Finanzmarktdatenanalyse, mathematische Indikatorberechnung und statistische Mustererkennung. Im Gegensatz zu kommerziellen Broker-Plattformen und automatisierten Trading-Bots arbeitet FinancialProof zu 100 % auf Ihrem lokalen Rechner, speichert Zustände in einer lokalen SQLite-Datenbank und schützt Ihre Marktanalysen vor Tracking oder Datenabfluss in fremde Clouds.
+**FinancialProof** ist eine lokale, offline-fähige Streamlit-Anwendung für die historische Finanzmarktdatenanalyse, mathematische Indikatorberechnung und statistische Mustererkennung. Im Gegensatz zu kommerziellen Broker-Plattformen und automatisierten Trading-Bots läuft FinancialProof auf Ihrem lokalen Rechner und speichert Zustände in einer lokalen SQLite-Datenbank. Kursdaten werden aus einer öffentlichen Quelle (`yfinance`) geladen, die abgefragten Kürzel verlassen dabei den Rechner.
 
-Jedes Ergebnis, Diagramm und mathematische Modell wird ausdrücklich als deskriptive historische Auswertung bereitgestellt. FinancialProof ermöglicht es quantitativen Forschern, technischen Analysten, Studenten und datenschutzbewussten Anlegern, historische Kursverläufe zu untersuchen, statistische Hypothesen zu testen und Watchlists lokal zu pflegen, ohne vertrauliche Portfoliodaten an Drittanbieter übertragen zu müssen.
+Jedes Ergebnis, Diagramm und mathematische Modell wird ausdrücklich als deskriptive historische Auswertung bereitgestellt. FinancialProof ermöglicht es quantitativen Forschern, technischen Analysten, Studenten und datenschutzbewussten Anlegern, historische Kursverläufe zu untersuchen, statistische Hypothesen zu testen und Watchlists lokal zu pflegen, ohne Zugangs- oder Depotdaten an einen Clouddienst zu geben; Kursabfragen senden nur die gewünschten Kürzel an die Datenquelle.
 
 ---
 
@@ -174,43 +169,41 @@ sequenceDiagram
 
 FinancialProof wurde gezielt für vier Hauptzielgruppen mit klaren technischen Anforderungen konzipiert:
 
-| Persona-ID & Profil | Primärer Einsatzzweck & Bedarf | Typische Suchanfragen (High-Intent) | FinancialProof Lösung |
-|---|---|---|---|
-| **`[PERSONA-01]` Quantitative Finanz-Studenten & Forscher** | Empirische Marktforschung, mathematische Formelprüfung, ARIMA-Modelle und Monte-Carlo-Simulationen. | `local-first financial analysis python`, `historical technical indicators streamlit`, `arima monte carlo stock pattern recognition` | Vollständig transparente, nachvollziehbare lokale Python-Berechnungen; offene mathematische Formeln; keine Black-Box-Metriken. |
-| **`[PERSONA-02]` Algorithmische Händler & Technische Analysten (Offline / Self-Hosted)** | Systematische Mustererkennung, Indikator-Backtesting und Watchlist-Organisation ohne Cloud-Verbindung. | `self-hosted stock watchlist sqlite`, `yfinance rate limiter streamlit`, `technical indicator backtesting python local` | Token-Bucket Ratenbegrenzung öffentlicher Schnittstellen; konfigurierbare Strategie-Presets; asynchrone SQLite-Job-Queue. |
-| **`[PERSONA-03]` Datenschutzbeauftragte & Compliance-Officer** | Strenge Datenisolation, Zero-Cloud-Egress, unprivilegierte Ausführung und rechtssichere Einordnung. | `no-brokerage stock tracker`, `offline-first market research tool`, `local data sovereignty finance dashboard` | 100 % lokale Datenspeicherung; Fernet-verschlüsselte Geheimnisse; unprivilegierte `RunAsInvoker`-Ausführung ohne Adminrechte. |
-| **`[PERSONA-04]` Open-Source-Entwickler & KI-Agent-Ingenieure** | Automatisierungswerkzeuge, maschinenlesbare Finanzkontexte und modulare Indikator-Pipelines. | `financialproof assistassets-ai`, `streamlit financial dashboard open source`, `llms.txt finance dataset` | Strukturierte `llms.txt`-Spezifikation; modulare Analyse-Registry; lückenlose Vertrags- und Headless-Testabdeckung. |
+| Persona-ID & Profil | Primärer Einsatzzweck & Bedarf | FinancialProof Lösung |
+|---|---|---|
+| **`[PERSONA-01]` Quantitative Finanz-Studenten & Forscher** | Empirische Marktforschung, mathematische Formelprüfung, ARIMA-Modelle und Monte-Carlo-Simulationen. | Vollständig transparente, nachvollziehbare lokale Python-Berechnungen; offene mathematische Formeln; keine Black-Box-Metriken. |
+| **`[PERSONA-02]` Algorithmische Händler & Technische Analysten (Offline / Self-Hosted)** | Systematische Mustererkennung, Indikator-Backtesting und Watchlist-Organisation ohne Cloud-Verbindung. | Token-Bucket Ratenbegrenzung öffentlicher Schnittstellen; konfigurierbare Strategie-Presets; asynchrone SQLite-Job-Queue. |
+| **`[PERSONA-03]` Datenschutzbeauftragte & Compliance-Officer** | Lokale Datenhaltung, unprivilegierte Ausführung und klare Aussage, was das Werkzeug nicht ist. | Lokale Datenspeicherung; Fernet-verschlüsselte Geheimnisse; unprivilegierte `RunAsInvoker`-Ausführung ohne Adminrechte. |
+| **`[PERSONA-04]` Open-Source-Entwickler & KI-Agent-Ingenieure** | Automatisierungswerkzeuge, maschinenlesbare Finanzkontexte und modulare Indikator-Pipelines. | Strukturierte `llms.txt`-Spezifikation; modulare Analyse-Registry; lückenlose Vertrags- und Headless-Testabdeckung. |
 
 ---
 
 <a id="6-comparison-matrix"></a><a id="comparison-matrix"></a>
-## 6. Umfassende Vergleichsmatrix
+## 6. Eigenschaften im Überblick
 
-Detaillierter Architekturvergleich gängiger Alternativen gemappt auf unsere 10 Governance- und Laufzeit-Invarianten:
-
-| Invariante / Kriterium | FinancialProof | Kommerzielle Broker-SaaS (TradingView / Robinhood) | Proprietäre Trading-Bots (Gunbot / 3Commas) | Schwere Cloud-Terminals (Bloomberg / FactSet) | Generische Tabellen (Excel / Google Sheets) |
-|---|---|---|---|---|---|
-| **`INV-LOCAL-01` Local-First & Zero Egress** | ✅ **100 % Lokale SQLite** | ❌ Vollständige Cloud-Telemetrie | ❌ Cloud-Steuerungsebene | ❌ Gehostete Infrastruktur | ⚠️ Teilweise (Google Sheets Cloud) |
-| **`INV-NOADV-02` Disclaimer-Schranke** | ✅ **4-Checkboxen (§ 521 BGB)** | ⚠️ In AGB versteckt | ❌ Kommerzielle Kaufempfehlungen | ⚠️ Standard-Hinweise | ❌ Keine Schutzschranke |
-| **`INV-RUNAS-03` Unprivilegierte Ausführung** | ✅ **`RunAsInvoker` User Space** | ❌ Nur im Webbrowser | ⚠️ Oft Admin-Rechte nötig | ❌ Dedizierter Systemdienst | ✅ Benutzerkontext |
-| **`INV-RATE-04` Token-Bucket Begrenzer** | ✅ **Konfigurierbare Drosselung**| ❌ Intransparente Quoten | ⚠️ Einfaches Polling | ❌ Teure Abfragekontingente | ❌ Unkontrollierte externe Aufrufe |
-| **`INV-SQLITE-05` ACID-Persistenz** | ✅ **Transaktionale SQLite** | ❌ Proprietäre Cloud-DB | ⚠️ Key-Value-Store | ❌ Proprietäre Groß-DB | ❌ Flache Dateien / Zellenfehler |
-| **`INV-EXPORT-06` Bereinigter Workspace-Export**| ✅ **Geheimnis-freies JSON** | ❌ Proprietäres Silo | ⚠️ Rohe Konfigurationsdaten | ⚠️ Streng regulierte Formate | ❌ Unbereinigte Tabellenkopie |
-| **`INV-PWA-07` Offline PWA-Begleiter** | ✅ **Autarke Browser-PWA** | ❌ Erfordert Internet | ❌ Erfordert Cloud-Verbindung | ❌ Erfordert Online-Lizenz | ❌ Cloud-Abhängig (Google Sheets) |
-| **`INV-SEC-08` Geheimnis-Verschlüsselung** | ✅ **Fernet Symmetrisch** | ❌ Auf Fremdservern | ⚠️ Klartext oder reversibel | ❌ Zentrales Cloud-Vault | ❌ Klartext in Formelzellen |
-| **`INV-DOCS-09` Zweisprachige Parität** | ✅ **100 % 18-Punkte-Parität**| ⚠️ Nur teilweise Übersetzung | ❌ Nur Englisch | ⚠️ Reines Fach-Englisch | ❌ Fragmentiert |
-| **`INV-SLA-10` 48h SLA & § 521 BGB** | ✅ **48h Reaktionsgarantie** | ⚠️ Generischer Support | ❌ Nur Community-Forum | ⚠️ Nur Enterprise-Kunden | ❌ Keine Reaktionszusage |
+| Invariante / Kriterium | FinancialProof |
+|---|---|
+| **`INV-LOCAL-01` Local-First** | ✅ **Lokale SQLite, Kursdaten über `yfinance`** |
+| **`INV-NOADV-02` Disclaimer-Schranke** | ✅ **4-Checkboxen (§ 521 BGB)** |
+| **`INV-RUNAS-03` Unprivilegierte Ausführung** | ✅ **`RunAsInvoker` User Space** |
+| **`INV-RATE-04` Token-Bucket Begrenzer** | ✅ **Konfigurierbare Drosselung**|
+| **`INV-SQLITE-05` ACID-Persistenz** | ✅ **Transaktionale SQLite** |
+| **`INV-EXPORT-06` Bereinigter Workspace-Export**| ✅ **Geheimnis-freies JSON** |
+| **`INV-PWA-07` Offline PWA-Begleiter** | ✅ **Autarke Browser-PWA** |
+| **`INV-SEC-08` Geheimnis-Verschlüsselung** | ✅ **Fernet Symmetrisch** |
+| **`INV-DOCS-09` Zweisprachige Parität** | ✅ **100 % 18-Punkte-Parität**|
+| **`INV-SLA-10` 48h SLA & § 521 BGB** | ✅ **48h Reaktionsziel** |
 
 ---
 
 <a id="7-governance-invariants"></a><a id="governance-invariants"></a>
 ## 7. Governance- & Laufzeit-Invarianten
 
-FinancialProof garantiert zehn zentrale Invarianten über Quellcode, Builds und Laufzeitumgebung hinweg:
+FinancialProof verfolgt zehn zentrale Invarianten über Quellcode, Builds und Laufzeitumgebung hinweg:
 
 | Invarianten-Code | Leitprinzip | Beschreibung & Technische Umsetzung | Verifikationsmethode |
 |---|---|---|---|
-| `INV-LOCAL-01` | **Local-First & Zero Egress** | Alle Analysen, Berechnungen und Datenbanken laufen lokal. Keine Telemetrie verlässt den Rechner. | `tests/test_database.py` & `SECURITY.md` |
+| `INV-LOCAL-01` | **Local-First** | Alle Analysen, Berechnungen und Datenbanken laufen lokal. Keine Telemetrie; Kursabfragen senden die gewünschten Kürzel an die Datenquelle. | `tests/test_database.py` & `SECURITY.md` |
 | `INV-NOADV-02` | **Keine Anlageberatung** | Verpflichtendes 4-Checkboxen-Gate vor der Nutzung (§ 32 KWG, § 2 Abs. 9 WpHG). | `ui/disclaimer_widget.py` |
 | `INV-RUNAS-03` | **Unprivilegierter Modus** | Anwendung und Launcher starten strikt im normalen Benutzerkontext (`RunAsInvoker`). | `build_exe.bat` & `SECURITY.md` |
 | `INV-RATE-04` | **Token-Bucket Begrenzer** | Burst-Schutz und Live-Telemetrie verhindern API-Sperren bei öffentlichen Datenabrufen. | `core/rate_limiter.py` |
@@ -219,7 +212,7 @@ FinancialProof garantiert zehn zentrale Invarianten über Quellcode, Builds und 
 | `INV-PWA-07` | **Offline PWA-Begleiter** | Mobilfähige Web-App funktioniert dank ServiceWorker völlig ohne Netzwerkverbindung. | `web_companion/tests/` |
 | `INV-SEC-08` | **Geheimnis-Quarantäne** | Optionale API-Schlüssel werden mit symmetrischer Fernet-Verschlüsselung abgelegt; `.env` isoliert. | `config.py` & `tests/test_config.py` |
 | `INV-DOCS-09` | **Zweisprachige Dokumentation**| Vollständige wechselseitige 18-Punkte-Ankerparität zwischen englischer und deutscher Version. | `tests/test_metadata.py` |
-| `INV-SLA-10` | **48h Sicherheits-SLA** | Garantierte Erstreaktion auf gemeldete Schwachstellen innerhalb von 48 Stunden (§ 521 BGB). | `SECURITY.md` |
+| `INV-SLA-10` | **48h Sicherheits-SLA** | Angestrebte Erstreaktion auf gemeldete Schwachstellen innerhalb von 48 Stunden (§ 521 BGB). | `SECURITY.md` |
 
 ---
 
@@ -232,19 +225,6 @@ FinancialProof versteht sich klar als **lokales Analysewerkzeug für historische
 - **Anlageberatung & Signal-Diensten**: Keine Kaufs-/Verkaufsempfehlungen oder regulierten Finanzdienstleistungen.
 - **Vermögensnachweis- & Kredit-Software**: Kein Bankauszug-Generator, kein Proof-of-Funds und kein Bonitäts-Scoring.
 - **Cloud-Finanz-SaaS**: Keine serverseitige Speicherung von Watchlists; alle Daten bleiben auf Ihrer Festplatte.
-
-### Relevante Suchbegriffe:
-```
-FinancialProof assistassets-ai
-local-first Streamlit stock analysis no trading
-historical technical indicators yfinance SQLite watchlist
-financialproof workspace export PWA companion
-local finance analysis no advice open source
-Streamlit yfinance ARIMA Monte Carlo local dashboard
-historical market pattern analysis Python
-SQLite watchlist Streamlit no brokerage
-offline-first market data analysis tool
-```
 
 ---
 
@@ -425,7 +405,7 @@ FinancialProof unterliegt strengen Qualitätskontrollen über alle Komponenten h
 <a id="17-security-privacy"></a><a id="security-privacy"></a>
 ## 17. Sicherheit & Geheimnis-Quarantäne
 
-FinancialProof gewährleistet vollständige Datensouveränität:
+So geht FinancialProof mit Ihren Daten um:
 - **Lokale SQLite-Speicherung**: Datenbanken, Logs und Caches liegen im Ordner `data/` und sind per `.gitignore` geschützt.
 - **Verschlüsseltes Schlüsseldepot**: Optionale API-Schlüssel werden per Fernet symmetrisch verschlüsselt gespeichert.
 - **Unprivilegierte Ausführung**: Läuft ohne Administratorrechte (`RunAsInvoker`).
@@ -440,4 +420,4 @@ FinancialProof gewährleistet vollständige Datensouveränität:
 FinancialProof wird unentgeltlich als Open-Source-Software bereitgestellt. Gemäß § 521 BGB haftet der Urheber bei unentgeltlicher Überlassung ausschließlich für Vorsatz und grobe Fahrlässigkeit. Die Software stellt keine Anlage-, Rechts-, Steuer- oder Finanzberatung dar (§ 32 KWG, § 2 Abs. 9 WpHG). Sämtliche Berechnungen sind deskriptive statistische Betrachtungen historischer Daten ohne Prognosecharakter.
 
 ### 48-Stunden-Sicherheits-SLA
-Wir verpflichten uns zu einer Erstreaktion auf dokumentierte Sicherheitsmeldungen innerhalb von **48 Stunden**. Hinweise können über GitHub Security Advisories oder an die in [`SECURITY.md`](SECURITY.md) genannten Kontaktadressen gemeldet werden.
+Unser Ziel ist eine Erstreaktion auf dokumentierte Sicherheitsmeldungen innerhalb von **48 Stunden**. Hinweise können über GitHub Security Advisories oder an die in [`SECURITY.md`](SECURITY.md) genannten Kontaktadressen gemeldet werden.
