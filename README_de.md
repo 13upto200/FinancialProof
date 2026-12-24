@@ -43,7 +43,7 @@
 
 **FinancialProof** ist eine lokale, offline-fähige Streamlit-Anwendung für die historische Finanzmarktdatenanalyse, mathematische Indikatorberechnung und statistische Mustererkennung. Im Gegensatz zu kommerziellen Broker-Plattformen und automatisierten Trading-Bots läuft FinancialProof auf Ihrem lokalen Rechner und speichert Zustände in einer lokalen SQLite-Datenbank. Kursdaten werden aus einer öffentlichen Quelle (`yfinance`) geladen, die abgefragten Kürzel verlassen dabei den Rechner.
 
-Jedes Ergebnis, Diagramm und mathematische Modell wird ausdrücklich als deskriptive historische Auswertung bereitgestellt. FinancialProof ermöglicht es quantitativen Forschern, technischen Analysten, Studenten und datenschutzbewussten Anlegern, historische Kursverläufe zu untersuchen, statistische Hypothesen zu testen und Watchlists lokal zu pflegen, ohne vertrauliche Portfoliodaten an Drittanbieter übertragen zu müssen.
+Jedes Ergebnis, Diagramm und mathematische Modell wird ausdrücklich als deskriptive historische Auswertung bereitgestellt. FinancialProof ermöglicht es quantitativen Forschern, technischen Analysten, Studenten und datenschutzbewussten Anlegern, historische Kursverläufe zu untersuchen, statistische Hypothesen zu testen und Watchlists lokal zu pflegen, ohne Zugangs- oder Depotdaten an einen Clouddienst zu geben; Kursabfragen senden nur die gewünschten Kürzel an die Datenquelle.
 
 ---
 

@@ -43,7 +43,7 @@
 
 **FinancialProof** is an offline-first, local Streamlit application designed for historical financial market data analysis, mathematical indicator calculation, and statistical pattern recognition. Unlike commercial brokerage dashboards and automated trading bots, FinancialProof runs on your local machine and persists state in a local SQLite database. Price data is downloaded from a public market data source (`yfinance`), so the requested ticker symbols leave your machine.
 
-Every result, chart, and metric is explicitly framed as a descriptive historical analysis rather than financial advice. FinancialProof empowers quantitative researchers, technical analysts, students, and privacy-conscious investors to examine historical asset behaviors, test statistical hypotheses, and review watchlists without transmitting sensitive watchlists or credentials to remote third-party SaaS vendors.
+Every result, chart, and metric is explicitly framed as a descriptive historical analysis rather than financial advice. FinancialProof empowers quantitative researchers, technical analysts, students, and privacy-conscious investors to examine historical asset behaviors, test statistical hypotheses, and keep watchlists locally without handing credentials or account data to a SaaS provider; price lookups send only the requested ticker symbols to the data source.
 
 ---
 
@@ -212,7 +212,7 @@ FinancialProof enforces ten core invariants across its architecture, codebase, a
 | `INV-PWA-07` | **Offline PWA Companion** | Mobile-friendly browser companion runs standalone via ServiceWorker with zero network requirements. | `web_companion/tests/` |
 | `INV-SEC-08` | **Secret Quarantine & Encryption** | Optional external API keys encrypted at rest with Fernet symmetric cryptography; `.env` quarantined. | `config.py` & `tests/test_config.py` |
 | `INV-DOCS-09` | **Bilingual Documentation Parity** | Mutual 18-point anchor parity between English and German documentation. | `tests/test_metadata.py` |
-| `INV-SLA-10` | **48h Security Response SLA** | Committed 48-hour initial response for security vulnerability triage under § 521 BGB statutory gift rules. | `SECURITY.md` |
+| `INV-SLA-10` | **48h Security Response SLA** | Targeted 48-hour initial response for security vulnerability triage under § 521 BGB statutory gift rules. | `SECURITY.md` |
 
 ---
 
