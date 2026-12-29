@@ -19,6 +19,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - Behoben: Presets lehnen `NaN` und unendliche Zahlen ab. / Presets reject `NaN` and infinite numbers.
 
 ### Behoben / Fixed
+- `cryptography` ab 50.0.0 (bisher 48 bis 49): behebt eine gemeldete Lücke in den PKCS#7-Funktionen. FinancialProof nutzt nur Fernet und war nicht betroffen; gespeicherte Zugangsdaten bleiben lesbar. / `cryptography` 50.0.0 or newer: fixes a reported flaw in the PKCS#7 functions. FinancialProof only uses Fernet and was not affected; stored credentials stay readable.
 - NumPy auf Versionen vor 2.6 begrenzt: TensorFlow 2.22.1 lässt sich mit NumPy 2.6.0 nicht laden, dadurch fiel die Neural-Network-Analyse bei Neuinstallationen aus. / NumPy limited to versions before 2.6, because TensorFlow 2.22.1 cannot be imported with NumPy 2.6.0.
 
 ### Hinzugefügt / Added

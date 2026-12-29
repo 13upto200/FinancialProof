@@ -37,7 +37,7 @@ All direct runtime dependencies are distributed under permissive open-source lic
 | **`beautifulsoup4`**| `>=4.14.3,<5.0.0` | MIT | [wention/BeautifulSoup4](https://git.launchpad.net/beautifulsoup) | HTML parsing for web research headlines and article extracts. |
 | **`tweepy`** | `>=4.14.0,<5.0.0` | MIT | [tweepy/tweepy](https://github.com/tweepy/tweepy) | Optional social sentiment ingestion client (inactive by default). |
 | **`google-api-python-client`** | `>=2.100.0,<3.0.0` | Apache-2.0 | [googleapis/google-api-python-client](https://github.com/googleapis/google-api-python-client) | Optional Google search integration for research enrichment. |
-| **`cryptography`** | `>=48.0.0,<50.0.0` | Apache-2.0 / BSD | [pyca/cryptography](https://github.com/pyca/cryptography) | Fernet symmetric authenticated encryption for local secret storage. |
+| **`cryptography`** | `>=50.0.0,<52.0.0` | Apache-2.0 / BSD | [pyca/cryptography](https://github.com/pyca/cryptography) | Fernet symmetric authenticated encryption for local secret storage. |
 | **`python-dotenv`** | `>=1.2.2,<2.0.0` | BSD-3-Clause | [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | Local `.env` file parsing without environment pollution. |
 
 ---
