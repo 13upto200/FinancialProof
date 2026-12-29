@@ -7,6 +7,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Umgebung im Benutzerprofil / Environment in the user profile
+- `START.bat` legt die Python-Umgebung unter `%LOCALAPPDATA%/FinancialProof/venv` an statt im Projektordner; der Launcher sucht dort zuerst. Ein alter Ordner `venv` im Projekt wird nicht mehr gebraucht. / `START.bat` creates the Python environment in `%LOCALAPPDATA%/FinancialProof/venv` instead of the project folder; the launcher looks there first. An old `venv` folder in the project is no longer needed.
+
 ### Korrelationssicht und Indikatoren in der App / Correlation view and indicators in the app
 - Neuer Reiter „Korrelation“ über Symbol und Watchlist (DE/EN); `ROC`, `OBV` und `VWAP` sind in der Sidebar wählbar und im Chart gezeichnet. / New correlation tab; `ROC`, `OBV` and `VWAP` can be selected and are drawn in the chart.
 - Behoben: Die Korrelation gleicht jedes Paar erst auf gemeinsame Handelstage ab und schneidet dann das Fenster zu; ein dritter Wert verändert ein Paar nicht mehr. / Each pair is aligned on common days before the window is cut.

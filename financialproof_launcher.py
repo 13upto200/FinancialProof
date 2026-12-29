@@ -28,10 +28,13 @@ def _show_error(message: str) -> None:
 
 def _python_command() -> Optional[List[str]]:
     base_dir = _project_dir()
-    for venv_name in (".venv", "venv"):
+    venvs = [base_dir / ".venv", base_dir / "venv"]
+    if os.environ.get("LOCALAPPDATA"):
+        venvs.insert(0, Path(os.environ["LOCALAPPDATA"]) / "FinancialProof" / "venv")  # created by START.bat
+    for venv in venvs:
         for sub in ("Scripts", "bin"):
             for exe in ("pythonw.exe", "python.exe", "python"):
-                candidate = base_dir / venv_name / sub / exe
+                candidate = venv / sub / exe
                 if candidate.is_file():
                     return [str(candidate)]
     for candidate in ("pythonw.exe", "python.exe"):

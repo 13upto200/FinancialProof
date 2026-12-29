@@ -25,10 +25,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Prüfen ob venv existiert
-if not exist "venv\Scripts\activate.bat" (
+REM Umgebung im lokalen Benutzerprofil: mehrere GB gehören nicht in einen synchronisierten Projektordner
+set "VENV=%LOCALAPPDATA%\FinancialProof\venv"
+if not exist "%VENV%\Scripts\activate.bat" (
     echo [INFO] Virtuelle Umgebung wird erstellt...
-    python -m venv venv
+    python -m venv "%VENV%"
     if errorlevel 1 (
         echo [FEHLER] Konnte virtuelle Umgebung nicht erstellen.
         pause
@@ -39,7 +40,7 @@ if not exist "venv\Scripts\activate.bat" (
 )
 
 REM Virtuelle Umgebung aktivieren
-call venv\Scripts\activate.bat
+call "%VENV%\Scripts\activate.bat"
 
 REM Prüfen ob Abhängigkeiten installiert sind
 pip show streamlit >nul 2>&1
