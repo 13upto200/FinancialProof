@@ -27,6 +27,10 @@
     "de": "Für die Korrelationssicht braucht es mindestens zwei Symbole. Füge in der Sidebar ein weiteres zur Watchlist hinzu.",
     "en": "The correlation view needs at least two symbols. Add another one to the watchlist in the sidebar."
   },
+  "analysis.correlation.without_prices": {
+    "de": "Ohne Kurse und deshalb nicht enthalten: {symbols}",
+    "en": "No prices, therefore not included: {symbols}"
+  },
   "analysis.correlation.no_data": {
     "de": "Für die Korrelationssicht liegen keine verwertbaren Kurse vor.",
     "en": "No usable prices are available for the correlation view."

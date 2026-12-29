@@ -18,12 +18,17 @@ tr = TranslationSystem()
 def render_watchlist_correlation(symbol: str, data: pd.DataFrame, period: str) -> None:
     """Korrelationssicht über das gewählte Symbol und die Watchlist."""
     prices = {symbol: data["Close"]}
+    without_prices = []
     for item in db.get_watchlist():
         if item.symbol not in prices:
             history = DataProvider.get_market_data(item.symbol, period=period)
             if history is not None and not history.empty:
                 prices[item.symbol] = history["Close"]
+            else:
+                without_prices.append(item.symbol)
 
+    if without_prices:
+        st.warning(tr.t("analysis.correlation.without_prices").format(symbols=", ".join(without_prices)))
     if len(prices) < 2:
         st.info(tr.t("analysis.correlation.need_two"))
         return

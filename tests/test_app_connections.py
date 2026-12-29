@@ -55,6 +55,24 @@ def test_correlation_tab_asks_for_a_second_symbol(app):
     assert "mindestens zwei Symbole" in _correlation_tab(app).info[0].value
 
 
+@pytest.mark.parametrize("others, columns", [(["TOT"], None), (["MSFT", "TOT"], ["AAPL", "MSFT"])])
+def test_symbols_without_prices_are_named(app, monkeypatch, others, columns):
+    monkeypatch.setattr(
+        DataProvider, "get_market_data",
+        staticmethod(lambda ticker, **kwargs: None if ticker == "TOT" else _history(ticker)),
+    )
+    for symbol in others:
+        db.add_to_watchlist(WatchlistItem(symbol=symbol, name=symbol, asset_type="stock"))
+    app.run()
+    assert not app.exception
+    tab = _correlation_tab(app)
+    assert "TOT" in tab.warning[0].value and "MSFT" not in tab.warning[0].value
+    if columns:
+        assert list(tab.dataframe[0].value.columns) == columns
+    else:
+        assert "mindestens zwei Symbole" in tab.info[0].value
+
+
 def test_new_indicators_are_selectable_and_drawn(app):
     app.run()
     for label in ("ROC (10)", "OBV", "VWAP"):
