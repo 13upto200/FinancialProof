@@ -68,7 +68,7 @@ def _compute_hash(text: str) -> str:
 
 
 def get_current_disclaimer_metadata() -> dict:
-    """Gibt die aktuelle Disclaimer-Metadaten-Huelle fuer Exporte zurueck."""
+    """Gibt die aktuelle Disclaimer-Metadaten-Hülle für Exporte zurück."""
     current_text = _build_disclaimer_text()
     current_hash = _compute_hash(current_text)
     return {

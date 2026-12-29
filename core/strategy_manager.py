@@ -4,6 +4,7 @@ Verwaltung und Validierung von Analyse-Presets fuer historische Musterbewertunge
 from __future__ import annotations
 
 import json
+import math
 from typing import Any, Dict, Iterable, Optional
 
 from core.database import AnalysisRun, DatabaseManager, StrategyPreset, db
@@ -238,6 +239,9 @@ class StrategyManager:
             number = float(value)
         except (TypeError, ValueError) as exc:
             raise StrategyRuleError(f"Ungültiger Zahlenwert für {field_name}") from exc
+
+        if not math.isfinite(number):
+            raise StrategyRuleError(f"Ungültiger Zahlenwert für {field_name}")
 
         if number < minimum:
             raise StrategyRuleError(f"{field_name} muss mindestens {minimum} sein")

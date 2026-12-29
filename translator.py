@@ -15,11 +15,15 @@ translator.set_language('en')
 
 import json
 import logging
-import re
 from pathlib import Path
+import re
 from typing import Dict, List, Set
 
 logger = logging.getLogger(__name__)
+
+SUPPORTED_LANGUAGES = ("de", "en")
+PLANNED_LANGUAGES = ("es", "zh-Hans", "ja", "ru")
+FALLBACK_CHAIN = ("current", "en", "de", "key")
 
 
 class TranslationSystem:
@@ -33,7 +37,7 @@ class TranslationSystem:
             default_lang: Standard-Sprache ('de' oder 'en')
             app_dir: Verzeichnis der Anwendung (default: aktuelles Verzeichnis)
         """
-        self.current_lang = default_lang
+        self.current_lang = default_lang if default_lang in SUPPORTED_LANGUAGES else "de"
 
         if app_dir is None:
             app_dir = Path(__file__).parent
@@ -65,7 +69,8 @@ class TranslationSystem:
         if self.translations_file.exists():
             try:
                 with open(self.translations_file, 'r', encoding='utf-8') as f:
-                    self.translations = json.load(f)
+                    loaded = json.load(f)
+                self.translations = loaded if isinstance(loaded, dict) else {}
             except Exception as exc:
                 logger.warning("Übersetzungsdatei konnte nicht geladen werden: %s", exc)
                 self.translations = {}
@@ -87,8 +92,15 @@ class TranslationSystem:
         Returns:
             Uebersetzter Text oder Key als Fallback
         """
-        if key in self.translations:
-            return self.translations[key].get(self.current_lang, key)
+        if not key or not isinstance(key, str):
+            return "" if key == "" else str(key)
+
+        entry = self.translations.get(key)
+        if isinstance(entry, dict):
+            for language in (self.current_lang, "en", "de"):
+                value = entry.get(language)
+                if isinstance(value, str) and value:
+                    return value
 
         if self._is_german(key):
             self.translations[key] = {"de": key, "en": ""}
@@ -103,7 +115,7 @@ class TranslationSystem:
             lang: Language code, either 'de' (German) or 'en' (English).
                   Invalid codes are silently ignored.
         """
-        if lang in ['de', 'en']:
+        if lang in SUPPORTED_LANGUAGES:
             self.current_lang = lang
 
     def get_language(self) -> str:
@@ -166,6 +178,8 @@ class TranslationSystem:
         return german_strings
 
     def _is_german(self, text: str) -> bool:
+        if not isinstance(text, str):
+            return False
         if any(ch in text for ch in "äöüÄÖÜß"):
             return True
         text_lower = text.lower()

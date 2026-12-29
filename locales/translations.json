@@ -1,1 +1,22 @@
-{}
+{
+  "ui.save": {
+    "de": "Speichern",
+    "en": "Save"
+  },
+  "ui.cancel": {
+    "de": "Abbrechen",
+    "en": "Cancel"
+  },
+  "ui.historical_pattern": {
+    "de": "Historisches Muster",
+    "en": "Historical pattern"
+  },
+  "analysis.correlation.title": {
+    "de": "Historische Korrelationsmatrix",
+    "en": "Historical correlation matrix"
+  },
+  "analysis.correlation.disclaimer": {
+    "de": "Nur historische, deskriptive Korrelationssicht — keine Anlageberatung.",
+    "en": "Descriptive historical correlation view — not investment advice."
+  }
+}

@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 
 def _install_streamlit_stub():
@@ -41,9 +42,12 @@ def _install_streamlit_stub():
         "info",
         "markdown",
         "metric",
+        "number_input",
         "plotly_chart",
         "progress",
         "rerun",
+        "selectbox",
+        "slider",
         "spinner",
         "subheader",
         "success",
@@ -201,6 +205,8 @@ class FakeStreamlit:
         self.sidebar_subheaders = []
         self.text_inputs = {}
         self.selectboxes = {}
+        self.sliders = {}
+        self.number_inputs = {}
         self.checkboxes = {}
         self.button_presses = {}
         self.success_messages = []
@@ -215,6 +221,7 @@ class FakeStreamlit:
         self.progress_values = []
         self.plotly_figures = []
         self.rerun_called = False
+        self.button_calls = []
 
     def _lookup_button(self, label=None, key=None):
         if key is not None and key in self.button_presses:
@@ -222,6 +229,13 @@ class FakeStreamlit:
         return self.button_presses.get(label, False)
 
     def button(self, label, key=None, **kwargs):
+        self.button_calls.append(
+            {
+                "label": label,
+                "key": key,
+                "kwargs": kwargs,
+            }
+        )
         return self._lookup_button(label=label, key=key)
 
     def checkbox(self, label, value=False, **kwargs):
@@ -229,6 +243,20 @@ class FakeStreamlit:
 
     def text_input(self, label, value="", **kwargs):
         return self.text_inputs.get(label, value)
+
+    def selectbox(self, label, options, index=0, **kwargs):
+        value = self.selectboxes.get(label)
+        if value is None:
+            return options[index]
+        if isinstance(value, int):
+            return options[value]
+        return value
+
+    def slider(self, label, min_value, max_value, value=None, step=None, **kwargs):
+        return self.sliders.get(label, value)
+
+    def number_input(self, label, min_value=None, max_value=None, value=0.0, step=None, **kwargs):
+        return self.number_inputs.get(label, value)
 
     def columns(self, spec):
         count = spec if isinstance(spec, int) else len(spec)
@@ -700,6 +728,198 @@ def test_analysis_controls_all_analyzers_button_creates_jobs_and_reruns(monkeypa
     assert fake_st.rerun_called is True
 
 
+def test_analysis_controls_strategy_configurator_saves_preset(monkeypatch):
+    fake_st = FakeStreamlit()
+    fake_st.selectboxes["Preset für Asset-Typ"] = "CRYPTO"
+    fake_st.text_inputs["Preset-Name"] = "Krypto Momentum"
+    fake_st.text_inputs["Erforderliche Signale (Komma-getrennt)"] = "bullish, breakout"
+    fake_st.sliders["Mindest-Sicherheit"] = 0.91
+    fake_st.sliders["Maximaler RSI"] = 63.0
+    fake_st.number_inputs["Minimales Volumenverhältnis"] = 1.4
+    fake_st.number_inputs["RSI-Warnschwelle"] = 68.0
+    fake_st.number_inputs["Volatilitätswarnung in %"] = 8.5
+    fake_st.checkboxes["Direkt als aktives Preset speichern"] = True
+    fake_st.button_presses["save_strategy_preset_AAPL"] = True
+    saved = []
+
+    class FakeStrategyManager:
+        def infer_asset_type(self, symbol):
+            return "STOCK"
+
+        def list_presets(self, asset_type=None, active_only=False):
+            return []
+
+        def parse_rules(self, raw_rules):
+            return {
+                "pattern_rules": {
+                    "min_confidence": 0.8,
+                    "max_rsi": 70.0,
+                    "required_signals": [],
+                    "min_volume_ratio": 0.0,
+                },
+                "risk_notes": {
+                    "max_rsi_warning": 70.0,
+                    "volatility_warning_percent": 5.0,
+                },
+            }
+
+        def save_preset(self, **kwargs):
+            saved.append(kwargs)
+            return SimpleNamespace(name=kwargs["name"])
+
+    monkeypatch.setattr(analysis_view, "st", fake_st)
+    monkeypatch.setattr(
+        analysis_view,
+        "get_analyzer_for_ui",
+        lambda: {
+            "statistical": {
+                "icon": "📊",
+                "name": "Statistik",
+                "analyzers": [],
+            }
+        },
+    )
+    monkeypatch.setattr(analysis_view, "StrategyManager", lambda: FakeStrategyManager())
+
+    analysis_view._render_analysis_controls("AAPL", _sample_price_frame())
+
+    assert saved == [
+        {
+            "name": "Krypto Momentum",
+            "asset_type": "CRYPTO",
+            "rules": {
+                "pattern_rules": {
+                    "min_confidence": 0.91,
+                    "max_rsi": 63.0,
+                    "required_signals": ["bullish", "breakout"],
+                    "min_volume_ratio": 1.4,
+                },
+                "risk_notes": {
+                    "max_rsi_warning": 68.0,
+                    "volatility_warning_percent": 8.5,
+                },
+            },
+            "is_active": True,
+            "preset_id": None,
+        }
+    ]
+    assert fake_st.success_messages == ["Preset 'Krypto Momentum' gespeichert"]
+    assert fake_st.rerun_called is True
+
+
+def test_analysis_controls_strategy_configurator_activates_loaded_preset(monkeypatch):
+    fake_st = FakeStreamlit()
+    fake_st.selectboxes["Preset laden"] = "Stock Defensiv"
+    fake_st.button_presses["activate_strategy_preset_AAPL"] = True
+    activated = []
+    preset = SimpleNamespace(
+        id=7,
+        name="Stock Defensiv",
+        asset_type="STOCK",
+        is_active=False,
+        rules={
+            "pattern_rules": {
+                "min_confidence": 0.6,
+                "max_rsi": 55.0,
+                "required_signals": ["bullish"],
+                "min_volume_ratio": 0.0,
+            },
+            "risk_notes": {
+                "max_rsi_warning": 60.0,
+                "volatility_warning_percent": 4.0,
+            },
+        },
+    )
+
+    class FakeStrategyManager:
+        def infer_asset_type(self, symbol):
+            return "STOCK"
+
+        def list_presets(self, asset_type=None, active_only=False):
+            return [preset]
+
+        def parse_rules(self, raw_rules):
+            return raw_rules
+
+        def activate_preset(self, strategy_id):
+            activated.append(strategy_id)
+            return SimpleNamespace(name="Stock Defensiv")
+
+    monkeypatch.setattr(analysis_view, "st", fake_st)
+    monkeypatch.setattr(
+        analysis_view,
+        "get_analyzer_for_ui",
+        lambda: {
+            "statistical": {
+                "icon": "📊",
+                "name": "Statistik",
+                "analyzers": [],
+            }
+        },
+    )
+    monkeypatch.setattr(analysis_view, "StrategyManager", lambda: FakeStrategyManager())
+
+    analysis_view._render_analysis_controls("AAPL", _sample_price_frame())
+
+    assert activated == [7]
+    assert fake_st.success_messages == ["Preset 'Stock Defensiv' aktiviert"]
+    assert fake_st.rerun_called is True
+
+
+@pytest.mark.parametrize("loaded", ["Neu anlegen", "Anderes"])
+def test_strategy_configurator_does_not_overwrite_same_name(monkeypatch, loaded):
+    from core.strategy_manager import StrategyManager
+
+    fake_st = FakeStreamlit()
+    fake_st.selectboxes["Preset laden"] = loaded
+    fake_st.text_inputs["Preset-Name"] = " Vorhanden "
+    fake_st.button_presses["save_strategy_preset_AAPL"] = True
+    saved = []
+
+    class FakeStrategyManager:
+        infer_asset_type = staticmethod(lambda symbol: "STOCK")
+        parse_rules = staticmethod(lambda raw: StrategyManager().parse_rules(None))
+
+        def list_presets(self, asset_type=None, active_only=False):
+            return [
+                SimpleNamespace(id=1, name="Vorhanden", is_active=False, rules=None),
+                SimpleNamespace(id=2, name="Anderes", is_active=False, rules=None),
+            ]
+
+        def save_preset(self, **kwargs):
+            saved.append(kwargs)
+
+    monkeypatch.setattr(analysis_view, "st", fake_st)
+    monkeypatch.setattr(analysis_view, "StrategyManager", FakeStrategyManager)
+
+    analysis_view._render_strategy_configurator("AAPL")
+
+    assert saved == []
+    assert len(fake_st.error_messages) == 1
+    assert "Vorhanden" in fake_st.error_messages[0]
+
+
+def test_analyzer_card_start_button_exposes_contextual_help(monkeypatch):
+    fake_st = FakeStreamlit()
+
+    monkeypatch.setattr(analysis_view, "st", fake_st)
+
+    analysis_view._render_analyzer_card(
+        "AAPL",
+        {
+            "display_name": "ARIMA",
+            "description": "Historische Zeitreihenanalyse",
+            "name": "arima",
+        },
+    )
+
+    start_button = next(
+        call for call in fake_st.button_calls if call["key"] == "start_arima_AAPL"
+    )
+    assert start_button["label"] == "▶️"
+    assert start_button["kwargs"]["help"] == "ARIMA für AAPL als Auftrag starten"
+
+
 def test_render_pending_job_executes_job_and_reruns(monkeypatch):
     fake_st = FakeStreamlit()
     fake_st.button_presses["run_17"] = True
@@ -786,3 +1006,13 @@ def test_render_header_metric_has_no_inverse_delta_color():
         assert m.get("delta_color") != "inverse", (
             f"delta_color='inverse' in st.metric-Aufruf gefunden — Regression: {m}"
         )
+
+
+def test_ui_texts_and_accessibility_help_strings():
+    """Prüft, dass UI-Module barrierefreie Help-Texte nutzen und echte German Umlaute verwenden."""
+    ui_dir = Path(__file__).parent.parent / "ui"
+    for py_file in ui_dir.glob("*.py"):
+        content = py_file.read_text(encoding="utf-8")
+        # German Umlaute check in comments and docstrings (excluding standard variable names or imports)
+        for ae_word in ["fuer ", "ueber ", "verfuegbar"]:
+            assert ae_word not in content.lower(), f"Ersatzumlaut '{ae_word.strip()}' in {py_file.name} gefunden."

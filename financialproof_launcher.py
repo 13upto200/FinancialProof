@@ -27,6 +27,13 @@ def _show_error(message: str) -> None:
 
 
 def _python_command() -> Optional[List[str]]:
+    base_dir = _project_dir()
+    for venv_name in (".venv", "venv"):
+        for sub in ("Scripts", "bin"):
+            for exe in ("pythonw.exe", "python.exe", "python"):
+                candidate = base_dir / venv_name / sub / exe
+                if candidate.is_file():
+                    return [str(candidate)]
     for candidate in ("pythonw.exe", "python.exe"):
         resolved = shutil.which(candidate)
         if resolved:

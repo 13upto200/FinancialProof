@@ -16,6 +16,10 @@ from analysis.registry import get_analyzer_for_ui, list_analyzers, ensure_initia
 from jobs.manager import JobManager
 from jobs.executor import executor, auto_selector
 from core.database import JobStatus
+from core.strategy_manager import StrategyManager, StrategyRuleError
+
+
+ASSET_TYPE_OPTIONS = ["STOCK", "ETF", "FUND", "CRYPTO", "FOREX", "INDEX"]
 
 
 def render_analysis_view(symbol: str, data: pd.DataFrame):
@@ -94,6 +98,203 @@ def _render_analysis_controls(symbol: str, data: pd.DataFrame):
         st.success(f"{len(all_analyzers)} Aufträge erstellt")
         st.rerun()
 
+    st.markdown("---")
+    _render_strategy_configurator(symbol)
+
+
+def _render_strategy_configurator(symbol: str):
+    """Rendert den Preset-Konfigurator für historische Analyse-Regeln."""
+    manager = StrategyManager()
+    inferred_asset_type = manager.infer_asset_type(symbol)
+    inferred_index = (
+        ASSET_TYPE_OPTIONS.index(inferred_asset_type)
+        if inferred_asset_type in ASSET_TYPE_OPTIONS
+        else 0
+    )
+
+    st.subheader("⚙️ Analyse-Regelwerk")
+    st.caption(
+        "Analyse-Presets bewerten historische Muster deskriptiv. "
+        "Sie erzeugen keine Kauf- oder Verkaufsempfehlungen."
+    )
+
+    asset_type = st.selectbox(
+        "Preset für Asset-Typ",
+        ASSET_TYPE_OPTIONS,
+        index=inferred_index,
+        help="Wähle die Asset-Kategorie für passende Regelschwellen (z.B. STOCK, CRYPTO).",
+    )
+    presets = manager.list_presets(asset_type=asset_type)
+    active_preset = next((preset for preset in presets if preset.is_active), None)
+
+    if active_preset is not None:
+        st.caption(f"Aktives Preset: {active_preset.name}")
+    else:
+        st.caption("Aktives Preset: Standard-Fallback ohne gespeichertes Preset")
+
+    preset_labels = ["Neu anlegen"] + [_format_preset_label(preset) for preset in presets]
+    preset_lookup = {
+        _format_preset_label(preset): preset
+        for preset in presets
+    }
+    selected_label = st.selectbox(
+        "Preset laden",
+        preset_labels,
+        help="Lade ein zuvor gespeichertes Analyse-Preset.",
+    )
+    selected_preset = preset_lookup.get(selected_label)
+
+    rules = (
+        manager.parse_rules(selected_preset.rules)
+        if selected_preset is not None
+        else manager.parse_rules(None)
+    )
+    pattern_rules = rules.get("pattern_rules", {})
+    risk_notes = rules.get("risk_notes", {})
+
+    default_name = (
+        selected_preset.name
+        if selected_preset is not None
+        else f"{asset_type.title()} Preset"
+    )
+    preset_name = st.text_input(
+        "Preset-Name",
+        value=default_name,
+        help="Bezeichnung für das Analyse-Preset.",
+    )
+    min_confidence = st.slider(
+        "Mindest-Sicherheit",
+        0.0,
+        1.0,
+        float(pattern_rules.get("min_confidence", 0.8)),
+        0.01,
+        help="Minimaler Konfidenzwert (0.0 bis 1.0) für relevante historische Muster.",
+    )
+    max_rsi = st.slider(
+        "Maximaler RSI",
+        0.0,
+        100.0,
+        float(pattern_rules.get("max_rsi", 70.0)),
+        1.0,
+        help="RSI-Obergrenze zur Bewertung überkaufter Zustände.",
+    )
+    min_volume_ratio = st.number_input(
+        "Minimales Volumenverhältnis",
+        min_value=0.0,
+        value=float(pattern_rules.get("min_volume_ratio", 0.0)),
+        step=0.1,
+        help="Mindestfaktor des aktuellen Handelsvolumens im Vergleich zum Durchschnitt.",
+    )
+    required_signals = st.text_input(
+        "Erforderliche Signale (Komma-getrennt)",
+        value=", ".join(pattern_rules.get("required_signals", [])),
+        help="Kommagetrennte Liste erforderlicher Signaltypen.",
+    )
+
+    risk_col1, risk_col2 = st.columns(2)
+    with risk_col1:
+        max_rsi_warning = st.number_input(
+            "RSI-Warnschwelle",
+            min_value=0.0,
+            max_value=100.0,
+            value=float(risk_notes.get("max_rsi_warning", max_rsi)),
+            step=1.0,
+            help="Schwelle zur Auslösung einer Hinweismeldung bei hohem RSI.",
+        )
+    with risk_col2:
+        volatility_warning = st.number_input(
+            "Volatilitätswarnung in %",
+            min_value=0.0,
+            value=float(risk_notes.get("volatility_warning_percent", 5.0)),
+            step=0.5,
+            help="Prozentuale Schwelle für erhöhte historische Schwankungsbreite.",
+        )
+
+    is_active = st.checkbox(
+        "Direkt als aktives Preset speichern",
+        value=selected_preset.is_active if selected_preset is not None else False,
+        help="Aktiviert dieses Preset sofort für neue Analysen des gewählten Asset-Typs.",
+    )
+
+    action_col1, action_col2, action_col3 = st.columns(3)
+    with action_col1:
+        save_pressed = st.button("Preset speichern", key=f"save_strategy_preset_{symbol}")
+    with action_col2:
+        activate_pressed = (
+            selected_preset is not None
+            and st.button("Als aktiv markieren", key=f"activate_strategy_preset_{symbol}")
+        )
+    with action_col3:
+        delete_pressed = (
+            selected_preset is not None
+            and st.button("Preset löschen", key=f"delete_strategy_preset_{symbol}")
+        )
+
+    # Die Datenbank überschreibt bei gleichem Namen; das darf nicht unbemerkt passieren.
+    selected_id = selected_preset.id if selected_preset is not None else None
+    name_taken = any(
+        preset.name == preset_name.strip() and preset.id != selected_id
+        for preset in presets
+    )
+
+    if save_pressed and name_taken:
+        st.error(
+            f"Ein Preset '{preset_name.strip()}' gibt es für {asset_type} schon. "
+            "Zum Ändern bitte unter 'Preset laden' auswählen."
+        )
+    elif save_pressed:
+        rules_payload = {
+            "pattern_rules": {
+                "min_confidence": min_confidence,
+                "max_rsi": max_rsi,
+                "required_signals": _parse_required_signals(required_signals),
+                "min_volume_ratio": min_volume_ratio,
+            },
+            "risk_notes": {
+                "max_rsi_warning": max_rsi_warning,
+                "volatility_warning_percent": volatility_warning,
+            },
+        }
+        try:
+            saved_preset = manager.save_preset(
+                name=preset_name,
+                asset_type=asset_type,
+                rules=rules_payload,
+                is_active=is_active,
+                preset_id=selected_id,
+            )
+        except StrategyRuleError as exc:
+            st.error(str(exc))
+        else:
+            st.success(f"Preset '{saved_preset.name}' gespeichert")
+            st.rerun()
+
+    if activate_pressed and selected_preset is not None:
+        activated_preset = manager.activate_preset(selected_preset.id)
+        if activated_preset is not None:
+            st.success(f"Preset '{activated_preset.name}' aktiviert")
+        st.rerun()
+
+    if delete_pressed and selected_preset is not None:
+        manager.delete_preset(selected_preset.id)
+        st.success(f"Preset '{selected_preset.name}' gelöscht")
+        st.rerun()
+
+
+def _format_preset_label(preset) -> str:
+    """Kennzeichnet aktive Presets bereits in der Auswahl."""
+    suffix = " (aktiv)" if getattr(preset, "is_active", False) else ""
+    return f"{preset.name}{suffix}"
+
+
+def _parse_required_signals(raw_value: str) -> list[str]:
+    """Normalisiert die Eingabe für erforderliche Signale."""
+    return [
+        signal.strip().lower()
+        for signal in raw_value.split(",")
+        if signal.strip()
+    ]
+
 
 def _render_analyzer_card(symbol: str, info: Dict):
     """Rendert eine Karte für einen einzelnen Analyzer"""
@@ -105,7 +306,11 @@ def _render_analyzer_card(symbol: str, info: Dict):
             st.caption(info['description'])
 
         with col2:
-            if st.button("▶️", key=f"start_{info['name']}_{symbol}"):
+            if st.button(
+                "▶️",
+                key=f"start_{info['name']}_{symbol}",
+                help=f"{info['display_name']} für {symbol} als Auftrag starten",
+            ):
                 job_id = JobManager.create_job(symbol, info['name'])
                 st.success(f"Auftrag #{job_id} erstellt")
                 st.rerun()

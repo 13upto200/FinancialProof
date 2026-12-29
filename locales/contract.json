@@ -1,0 +1,30 @@
+{
+  "schema": "financialproof-i18n-v1",
+  "encoding": "UTF-8",
+  "active_locales": ["de", "en"],
+  "planned_locales": ["es", "zh-Hans", "ja", "ru"],
+  "fallback_chain": ["current", "en", "de", "key"],
+  "key_policy": {
+    "namespace_separator": ".",
+    "required_namespace": "ui",
+    "legacy_source_text_keys": "allowed-during-migration",
+    "legal_namespace": "legal"
+  },
+  "legal_terminology": {
+    "policy": "canonical-de-only",
+    "canonical_source": "config.UIText.DISCLAIMER_* and ui.disclaimer_widget",
+    "machine_translation": false,
+    "required_phrases": [
+      "Keine Anlageberatung",
+      "historische statistische Muster",
+      "keine Kauf- oder Verkaufsempfehlung",
+      "keine Prognose"
+    ]
+  },
+  "translation_status": {
+    "web_companion": "de/en catalog complete; legal text remains German-canonical",
+    "streamlit_ui": "de source text; curated catalog and fallback guard introduced",
+    "planned_locales": "UTF-8 smoke coverage exists in the companion; no Streamlit translation is claimed",
+    "hardcoded_ui_text": "open migration inventory; no automatic legal translation"
+  }
+}
