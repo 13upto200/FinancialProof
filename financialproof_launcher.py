@@ -80,7 +80,7 @@ def main() -> int:
     if not _streamlit_available(python_cmd):
         _show_error(
             "Streamlit wurde in der gefundenen Python-Umgebung nicht gefunden.\n"
-            "Bitte im Projektordner ausführen: python -m pip install -r requirements.txt"
+            "Bitte START.bat im Projektordner ausführen, sie richtet die Umgebung ein."
         )
         return 1
 
