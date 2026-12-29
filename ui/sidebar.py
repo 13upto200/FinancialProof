@@ -14,6 +14,7 @@ from config import config, texts, api_keys
 from core.database import db, WatchlistItem
 from core.data_provider import DataProvider
 from core.rate_limiter import RateLimiter
+from indicators.technical import INDICATOR_CONFIGS
 from core.workspace_export import build_workspace_export_json
 
 
@@ -140,6 +141,9 @@ def _render_indicator_settings() -> dict:
 
     # MACD
     indicators['macd'] = st.sidebar.checkbox(texts.IND_MACD, value=False)
+
+    for key in ('roc', 'obv', 'vwap'):
+        indicators[key] = st.sidebar.checkbox(INDICATOR_CONFIGS[key].display_name, value=False)
 
     return indicators
 

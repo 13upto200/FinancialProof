@@ -76,22 +76,16 @@ def _coerce_prices(prices: pd.DataFrame | Mapping[str, Any]) -> pd.DataFrame:
     return frame
 
 
-def calculate_returns(
-    prices: pd.DataFrame | Mapping[str, Any],
-    *,
-    window: int = 252,
-) -> pd.DataFrame:
-    """Calculate simple returns from adjusted-close snapshots.
+def _pair_returns(frame: pd.DataFrame, first: str, second: str, window: int) -> pd.DataFrame:
+    """Returns of one pair on the days both have a price.
 
-    Missing values remain missing so the matrix can use pairwise-complete
-    observations.  No forward fill is performed because it would invent a
-    price and distort the historical relationship.
+    Align first, then cut the window, then build returns: a symbol traded on
+    seven days a week must not remove the Monday return of two stocks, and no
+    price is forward filled.
     """
-    config = CorrelationConfig(window=window)
-    frame = _coerce_prices(prices).tail(config.window)
-    if frame.empty:
-        return frame
-    return frame.pct_change(fill_method=None).replace([np.inf, -np.inf], np.nan)
+    both = pd.concat([frame[first], frame[second]], axis=1, keys=["x", "y"])
+    returns = both.dropna().tail(window).pct_change(fill_method=None)
+    return returns.replace([np.inf, -np.inf], np.nan).dropna()
 
 
 def historical_correlation_matrix(
@@ -99,15 +93,18 @@ def historical_correlation_matrix(
     *,
     config: CorrelationConfig | None = None,
 ) -> pd.DataFrame:
-    """Build a pairwise-complete return-correlation matrix."""
+    """Build a return-correlation matrix, pair by pair."""
     config = config or CorrelationConfig()
-    returns = calculate_returns(prices, window=config.window)
-    if returns.empty:
+    frame = _coerce_prices(prices)
+    if frame.empty:
         return pd.DataFrame()
 
-    matrix = returns.corr(method=config.method, min_periods=config.min_observations)
-    # Keep symbols and ordering deterministic even when a column is all NaN.
-    matrix = matrix.reindex(index=returns.columns, columns=returns.columns)
+    matrix = pd.DataFrame(np.nan, index=frame.columns, columns=frame.columns)
+    for first in frame.columns:
+        for second in frame.columns:
+            returns = _pair_returns(frame, first, second, config.window)
+            if len(returns) >= config.min_observations:
+                matrix.loc[first, second] = returns["x"].corr(returns["y"], method=config.method)
     return matrix
 
 
@@ -116,14 +113,16 @@ def pair_observation_counts(
     *,
     config: CorrelationConfig | None = None,
 ) -> pd.DataFrame:
-    """Return the number of pairwise-complete return observations."""
+    """Return the number of returns actually used for each pair."""
     config = config or CorrelationConfig()
-    returns = calculate_returns(prices, window=config.window)
-    if returns.empty:
+    frame = _coerce_prices(prices)
+    if frame.empty:
         return pd.DataFrame()
-    present = returns.notna().astype(int)
-    counts = present.T.dot(present)
-    return counts.reindex(index=returns.columns, columns=returns.columns)
+    return pd.DataFrame(
+        [[len(_pair_returns(frame, a, b, config.window)) for b in frame.columns] for a in frame.columns],
+        index=frame.columns,
+        columns=frame.columns,
+    )
 
 
 def diversification_score(matrix: pd.DataFrame) -> float | None:
@@ -166,7 +165,6 @@ __all__ = [
     "CorrelationConfig",
     "CorrelationReport",
     "build_correlation_report",
-    "calculate_returns",
     "diversification_score",
     "historical_correlation_matrix",
     "pair_observation_counts",

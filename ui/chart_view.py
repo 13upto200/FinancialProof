@@ -93,12 +93,10 @@ def _render_main_chart(
     has_rsi = indicators.get('rsi', False)
     has_macd = indicators.get('macd', False)
 
-    num_rows = 1 + int(has_rsi) + int(has_macd)
-    row_heights = [0.6]
-    if has_rsi:
-        row_heights.append(0.2)
-    if has_macd:
-        row_heights.append(0.2)
+    lines = [key for key in ('roc', 'obv') if indicators.get(key) and key in df.columns]
+
+    num_rows = 1 + int(has_rsi) + int(has_macd) + len(lines)
+    row_heights = [0.6] + [0.2] * (num_rows - 1)
 
     # Subplots erstellen
     fig = make_subplots(
@@ -125,7 +123,7 @@ def _render_main_chart(
     )
 
     # 2. Moving Averages
-    colors = {'sma_20': '#FFA726', 'sma_50': '#42A5F5', 'sma_200': '#AB47BC'}
+    colors = {'sma_20': '#FFA726', 'sma_50': '#42A5F5', 'sma_200': '#AB47BC', 'vwap': '#8D6E63'}
 
     for ma_name, color in colors.items():
         if indicators.get(ma_name) and ma_name in df.columns:
@@ -268,6 +266,17 @@ def _render_main_chart(
         )
 
         fig.update_yaxes(title_text="MACD", row=current_row, col=1)
+        current_row += 1
+
+    # 7. ROC und OBV als eigene Teilfenster
+    for key in lines:
+        label = INDICATOR_CONFIGS[key].display_name
+        fig.add_trace(
+            go.Scatter(x=df.index, y=df[key], name=label, line=dict(width=1)),
+            row=current_row, col=1
+        )
+        fig.update_yaxes(title_text=label, row=current_row, col=1)
+        current_row += 1
 
     # Layout
     fig.update_layout(
