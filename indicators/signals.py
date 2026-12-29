@@ -124,7 +124,7 @@ class SignalGenerator:
             recent_signals = []
         else:
             cutoff_date = df.index[-lookback]
-            recent_signals = [s for s in signals if s.date >= cutoff_date]
+            recent_signals = [s for s in signals if _is_on_or_after(s.date, cutoff_date)]
 
         buy_count = sum(1 for s in recent_signals if s.signal_type == SignalType.BUY)
         sell_count = sum(1 for s in recent_signals if s.signal_type == SignalType.SELL)
@@ -413,6 +413,26 @@ class SignalGenerator:
 
 # ===== FORMATTER FÜR UI-ANZEIGE =====
 
+def _is_on_or_after(date, cutoff) -> bool:
+    """Vergleicht zwei Zeitpunkte, auch wenn nur einer eine Zeitzone trägt."""
+    try:
+        return bool(date >= cutoff)
+    except TypeError:
+        # Nur die Ortszeit vergleichen, sobald eine der beiden Zeitzonen fehlt
+        return bool(
+            pd.Timestamp(date).tz_localize(None) >= pd.Timestamp(cutoff).tz_localize(None)
+        )
+
+
+def _format_number(value, template: str, factor: float = 1.0) -> str:
+    """Formatiert eine Zahl; fehlende oder ungültige Werte werden zu ``–``."""
+    try:
+        number = float(value) * factor
+    except (TypeError, ValueError):
+        return "–"
+    return template.format(number) if np.isfinite(number) else "–"
+
+
 def format_signal_for_display(signal: Signal) -> Dict:
     """Formatiert ein erkanntes Muster für die UI.
 
@@ -438,13 +458,18 @@ def format_signal_for_display(signal: Signal) -> Dict:
         SignalType.HOLD: "Neutral",
     }
 
+    if hasattr(signal.date, 'strftime'):
+        date_str = signal.date.strftime("%d.%m.%Y")
+    else:
+        date_str = str(signal.date)
+
     return {
         'emoji': emoji_map.get(signal.signal_type, "⚪"),
         'type': type_label_map.get(signal.signal_type, "Neutral"),
         'strength': strength_map.get(signal.strength, ""),
         'indicator': signal.indicator,
         'description': signal.description,
-        'price': f"{signal.price:.2f}",
-        'confidence': f"{signal.confidence * 100:.0f}%",
-        'date': signal.date.strftime("%d.%m.%Y") if hasattr(signal.date, 'strftime') else str(signal.date)
+        'price': _format_number(signal.price, "{:.2f}"),
+        'confidence': _format_number(signal.confidence, "{:.0f}%", 100),
+        'date': date_str,
     }

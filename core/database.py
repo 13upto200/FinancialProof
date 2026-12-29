@@ -4,6 +4,7 @@ SQLite-Datenbank für Watchlist, Jobs und Analyse-Ergebnisse
 """
 import sqlite3
 import json
+import logging
 from datetime import datetime
 from typing import Any, Optional, List, Dict
 from contextlib import contextmanager
@@ -15,6 +16,19 @@ from pathlib import Path
 # Füge das Hauptverzeichnis zum Path hinzu
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from config import config
+
+logger = logging.getLogger(__name__)
+
+
+def _load_json(raw: Optional[str], context: str) -> Any:
+    """Liest gespeichertes JSON; beschädigte Inhalte werden protokolliert und zu ``None``."""
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except (ValueError, TypeError) as exc:
+        logger.warning("Beschädigte Daten in %s: %s", context, exc)
+        return None
 
 
 class JobStatus(str, Enum):
@@ -92,8 +106,8 @@ class AnalysisRun:
 class DatabaseManager:
     """Verwaltet die SQLite-Datenbank"""
 
-    def __init__(self):
-        self.db_path = config.DB_PATH
+    def __init__(self, db_path: Optional[str | Path] = None):
+        self.db_path = Path(db_path) if db_path is not None else config.DB_PATH
         self._init_db()
 
     @contextmanager
@@ -296,7 +310,10 @@ class DatabaseManager:
             query += " AND status = ?"
             params.append(status.value)
 
-        query += " ORDER BY created_at DESC LIMIT ?"
+        if status == JobStatus.PENDING:
+            query += " ORDER BY created_at ASC, id ASC LIMIT ?"
+        else:
+            query += " ORDER BY created_at DESC, id DESC LIMIT ?"
         params.append(limit)
 
         with self.get_connection() as conn:
@@ -340,14 +357,23 @@ class DatabaseManager:
 
     def _row_to_job(self, row) -> Job:
         """Konvertiert eine DB-Zeile zu einem Job-Objekt"""
-        params = json.loads(row['parameters']) if row['parameters'] else None
+        params = _load_json(row['parameters'], f"Auftrag {row['id']} (parameters)")
+
+        try:
+            status = JobStatus(str(row['status']).lower())
+        except ValueError:
+            # Nicht als "wartend" ausgeben: Die Auftragsliste würde sonst eine
+            # Ausführung ankündigen, die nie kommt.
+            logger.warning("Auftrag %s hat den unbekannten Status %r", row['id'], row['status'])
+            status = JobStatus.FAILED
+
         return Job(
             id=row['id'],
             symbol=row['symbol'],
             analysis_type=row['analysis_type'],
             parameters=params,
-            status=JobStatus(row['status']),
-            progress=row['progress'],
+            status=status,
+            progress=row['progress'] if row['progress'] is not None else 0,
             created_at=row['created_at'],
             started_at=row['started_at'],
             completed_at=row['completed_at'],
@@ -413,12 +439,12 @@ class DatabaseManager:
 
     def _row_to_result(self, row) -> AnalysisResult:
         """Konvertiert eine DB-Zeile zu einem Result-Objekt"""
-        data = json.loads(row['data']) if row['data'] else None
-        signals = json.loads(row['signals']) if row['signals'] else None
+        data = _load_json(row['data'], f"Ergebnis {row['id']} (data)")
+        signals = _load_json(row['signals'], f"Ergebnis {row['id']} (signals)")
         return AnalysisResult(
             id=row['id'],
             job_id=row['job_id'],
-            summary=row['summary'],
+            summary=row['summary'] or "",
             details=row['details'],
             data=data,
             signals=signals,
@@ -429,7 +455,12 @@ class DatabaseManager:
     # ===== STRATEGIE OPERATIONEN =====
 
     def save_strategy(self, strategy: StrategyPreset) -> int:
-        """Speichert oder aktualisiert ein Analyse-Preset."""
+        """Speichert oder aktualisiert ein Analyse-Preset.
+
+        Mit ID wird genau dieses Preset geändert, auch sein Name. Ohne ID (oder wenn
+        es die ID nicht mehr gibt) entscheidet der Name, der über alle Asset-Typen
+        eindeutig ist.
+        """
         asset_type = strategy.asset_type.upper()
         rules_json = json.dumps(
             strategy.rules or {},
@@ -443,6 +474,16 @@ class DatabaseManager:
                     "UPDATE strategies SET is_active = 0 WHERE asset_type = ? AND name <> ?",
                     (asset_type, strategy.name),
                 )
+
+            if strategy.id is not None:
+                cursor = conn.execute(
+                    """UPDATE strategies
+                       SET name = ?, asset_type = ?, rules_json = ?, is_active = ?
+                       WHERE id = ?""",
+                    (strategy.name, asset_type, rules_json, int(strategy.is_active), strategy.id),
+                )
+                if cursor.rowcount:
+                    return strategy.id
 
             conn.execute(
                 """INSERT INTO strategies (name, asset_type, rules_json, is_active)

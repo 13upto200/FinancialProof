@@ -122,6 +122,30 @@ INDICATOR_CONFIGS = {
         default_params={"period": 14},
         description="Average True Range - Volatilitätsmaß",
         overlay=False
+    ),
+    "roc": IndicatorConfig(
+        name="roc",
+        display_name="ROC (10)",
+        indicator_type=IndicatorType.ROC,
+        default_params={"period": 10},
+        description="Rate of Change - prozentuale Kursänderung",
+        overlay=False
+    ),
+    "obv": IndicatorConfig(
+        name="obv",
+        display_name="OBV",
+        indicator_type=IndicatorType.OBV,
+        default_params={},
+        description="On-Balance Volume - volumenbasierter Momentum-Indikator",
+        overlay=False
+    ),
+    "vwap": IndicatorConfig(
+        name="vwap",
+        display_name="VWAP",
+        indicator_type=IndicatorType.VWAP,
+        default_params={},
+        description="Volume Weighted Average Price",
+        overlay=True
     )
 }
 
@@ -383,7 +407,11 @@ class TechnicalIndicators:
             Series mit VWAP-Werten
         """
         typical_price = (high + low + close) / 3
-        return (typical_price * volume).cumsum() / volume.cumsum()
+        # Zeilen ohne Kurs oder ohne Volumen zählen weder im Zähler noch im Nenner.
+        weights = volume.where(typical_price.notna(), 0).fillna(0)
+        vol_cum = weights.cumsum().replace(0, np.nan)
+        vwap_series = (typical_price.fillna(0) * weights).cumsum() / vol_cum
+        return vwap_series.fillna(typical_price)
 
     # ===== KOMBINIERTE BERECHNUNGEN =====
 
@@ -458,6 +486,16 @@ class TechnicalIndicators:
                     high, low, close, params['period']
                 )
 
+            elif config.indicator_type == IndicatorType.ROC:
+                period = params.get('period', 10)
+                result['roc'] = TechnicalIndicators.roc(close, period)
+
+            elif config.indicator_type == IndicatorType.OBV:
+                result['obv'] = TechnicalIndicators.obv(close, volume)
+
+            elif config.indicator_type == IndicatorType.VWAP:
+                result['vwap'] = TechnicalIndicators.vwap(high, low, close, volume)
+
         return result
 
     # ===== HILFSFUNKTIONEN =====
@@ -470,9 +508,14 @@ class TechnicalIndicators:
         Returns:
             'bullish', 'bearish' oder 'neutral'
         """
+        if data is None or len(data) == 0:
+            return 'neutral'
         sma = TechnicalIndicators.sma(data, period)
         current = data.iloc[-1]
         sma_current = sma.iloc[-1]
+
+        if pd.isna(sma_current) or pd.isna(current):
+            return 'neutral'
 
         if current > sma_current * 1.02:
             return 'bullish'
@@ -488,11 +531,17 @@ class TechnicalIndicators:
         Returns:
             'high', 'normal' oder 'low' (Squeeze)
         """
+        if df is None or df.empty or 'Close' not in df.columns:
+            return 'normal'
         bb = TechnicalIndicators.bollinger_bands(df['Close'])
+        if bb['width'].empty or pd.isna(bb['width'].iloc[-1]):
+            return 'normal'
         width = bb['width'].iloc[-1]
 
         # Vergleich mit historischer Bandbreite
         avg_width = bb['width'].mean()
+        if pd.isna(avg_width) or avg_width == 0:
+            return 'normal'
 
         if width > avg_width * 1.5:
             return 'high'
@@ -508,9 +557,16 @@ class TechnicalIndicators:
         Returns:
             Tuple (Zustand, RSI-Wert)
             Zustand: 'overbought', 'oversold', 'neutral'
+            Ohne berechenbaren RSI ist der Wert NaN, nicht ein Ersatzwert.
         """
+        if df is None or df.empty or 'Close' not in df.columns:
+            return ('neutral', float('nan'))
+        if df['Close'].notna().sum() < 2:
+            return ('neutral', float('nan'))
         rsi = TechnicalIndicators.rsi(df['Close'])
-        current_rsi = rsi.iloc[-1]
+        if rsi.empty or pd.isna(rsi.iloc[-1]):
+            return ('neutral', float('nan'))
+        current_rsi = float(rsi.iloc[-1])
 
         if current_rsi >= 70:
             return ('overbought', current_rsi)

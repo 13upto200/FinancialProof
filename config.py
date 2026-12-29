@@ -52,7 +52,7 @@ class Config:
     CACHE_TTL_TICKER_INFO: int = 86400     # 1 Tag
     CACHE_TTL_NEWS: int = 1800             # 30 Minuten
 
-    # Rate-Limit-Settings fuer externe APIs (Token-Bucket)
+    # Rate-Limit-Settings für externe APIs (Token-Bucket)
     # capacity = Burst, refill_rate = Tokens pro Sekunde, timeout = max. Warten je Aufruf
     API_RATE_LIMIT_YFINANCE_CAPACITY: float = field(
         default_factory=lambda: float(os.getenv("FINANCIALPROOF_RL_YF_CAPACITY", "30"))

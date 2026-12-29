@@ -7,6 +7,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Analyse-Regelwerk, Korrelationssicht und robustere Auswertung
+- Neu: Analyse-Presets lassen sich im Analyse-Tab anlegen, laden, aktivieren und löschen. Sie bewerten historische Muster und geben keine Kauf- oder Verkaufsempfehlung. / Analysis presets can be created, loaded, activated and deleted in the analysis tab.
+- Neu: Berechnung einer historischen Korrelationsmatrix (`analysis/correlation/`) samt Ansicht (`ui/correlation_view.py`). Beides ist noch nicht in die App eingebunden. / Historical correlation matrix and view, not yet wired into the app.
+- Neu: Indikatoren `ROC`, `OBV` und `VWAP` in `TechnicalIndicators.calculate_all`; `VWAP` verträgt Zeiträume ohne Volumen. / New `ROC`, `OBV` and `VWAP` indicators.
+- Neu: Sprachvertrag `locales/contract.json` mit Rückfallkette aktuelle Sprache → Englisch → Deutsch → Schlüssel. / Language contract with fallback chain.
+- Geändert: Wartende Aufträge werden in der Reihenfolge ihrer Anlage abgearbeitet. / Pending jobs are processed oldest first.
+- Geändert: Der Starter bevorzugt eine virtuelle Umgebung (`.venv` oder `venv`) im Programmordner. / The launcher prefers a local virtual environment.
+- Behoben: Beschädigte Datenbankeinträge brechen die Anzeige nicht mehr ab und werden protokolliert; fehlende Kurse und Konfidenzwerte erscheinen als „–“. / Damaged database entries no longer break the view; missing values are shown as “–”.
+- Behoben: Ein geladenes Preset lässt sich umbenennen, ohne dass eine Kopie entsteht; ein Name, den es schon gibt (auch bei einem anderen Asset-Typ), wird gemeldet statt überschrieben. / Renaming a loaded preset no longer leaves a copy; a name already in use, also for another asset type, is reported instead of overwritten.
+- Behoben: Presets lehnen `NaN` und unendliche Zahlen ab. / Presets reject `NaN` and infinite numbers.
+
 ### Behoben / Fixed
 - NumPy auf Versionen vor 2.6 begrenzt: TensorFlow 2.22.1 lässt sich mit NumPy 2.6.0 nicht laden, dadurch fiel die Neural-Network-Analyse bei Neuinstallationen aus. / NumPy limited to versions before 2.6, because TensorFlow 2.22.1 cannot be imported with NumPy 2.6.0.
 

@@ -4,6 +4,7 @@ Verwaltung und Validierung von Analyse-Presets fuer historische Musterbewertunge
 from __future__ import annotations
 
 import json
+import math
 from typing import Any, Dict, Iterable, Optional
 
 from core.database import AnalysisRun, DatabaseManager, StrategyPreset, db
@@ -167,6 +168,12 @@ class StrategyManager:
             is_active=is_active,
             preset_id=preset_id,
         )
+        if preset_id is not None:
+            existing = self.db.get_strategy_by_name(preset.name)
+            if existing is not None and existing.id != preset_id:
+                raise StrategyRuleError(
+                    f"Ein Preset '{preset.name}' gibt es schon ({existing.asset_type})"
+                )
         strategy_id = self.db.save_strategy(preset)
         return self.db.get_strategy(strategy_id)
 
@@ -238,6 +245,9 @@ class StrategyManager:
             number = float(value)
         except (TypeError, ValueError) as exc:
             raise StrategyRuleError(f"Ungültiger Zahlenwert für {field_name}") from exc
+
+        if not math.isfinite(number):
+            raise StrategyRuleError(f"Ungültiger Zahlenwert für {field_name}")
 
         if number < minimum:
             raise StrategyRuleError(f"{field_name} muss mindestens {minimum} sein")

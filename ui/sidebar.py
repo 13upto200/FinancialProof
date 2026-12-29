@@ -183,7 +183,7 @@ def _render_settings():
         st.markdown("---")
         st.caption("**Companion-Export**")
         st.caption(
-            "Redigierter Workspace fuer den lokalen Web/PWA-Companion. "
+            "Redigierter Workspace für den lokalen Web/PWA-Companion. "
             "Keine API-Keys, keine Live-Marktdaten, keine Brokerdaten."
         )
         try:
@@ -198,14 +198,15 @@ def _render_settings():
                     file_name="financialproof-workspace-v1.json",
                     mime="application/json",
                     width="stretch",
+                    help="Lädt den redigierten Workspace als JSON-Datei herunter.",
                 )
             else:  # pragma: no cover - Test-Doubles ohne Download-Widget
-                st.caption("Companion-Export ist im echten Streamlit als Download verfuegbar.")
+                st.caption("Companion-Export ist im echten Streamlit als Download verfügbar.")
 
         # Datenbank-Reset — session_state-basierte Bestätigung (Streamlit erfordert
         # persistenten State, da st.button() nur in einem einzigen Render-Zyklus True ist)
         st.markdown("---")
-        if st.button("🗑️ Datenbank zurücksetzen", type="secondary"):
+        if st.button("🗑️ Datenbank zurücksetzen", type="secondary", help="Setzt die Datenbank zurück (Jobs/Ergebnisse löschen)."):
             st.session_state['_confirm_db_reset'] = True
 
         if st.session_state.get('_confirm_db_reset'):
@@ -233,7 +234,7 @@ def _render_rate_limit_status():
     """Zeigt Telemetrie aller aktiven Rate-Limit-Buckets in der Sidebar.
 
     Liest die Statistiken via ``RateLimiter.get_all_stats`` und blendet jeden
-    Bucket als kompakten Block ein. Dadurch werden zukuenftige Buckets
+    Bucket als kompakten Block ein. Dadurch werden zukünftige Buckets
     (z.B. Twitter/Reddit-Sentiment laut ROADMAP) automatisch sichtbar, ohne
     dass die UI nachgezogen werden muss.
     """
@@ -246,7 +247,7 @@ def _render_rate_limit_status():
     for stats in all_stats:
         _render_bucket_stats(stats)
 
-    if st.button("Rate-Limit-Statistik zurücksetzen"):
+    if st.button("Rate-Limit-Statistik zurücksetzen", help="Setzt alle Telemetriezähler der API-Buckets zurück."):
         RateLimiter.reset_stats()
         st.success("Rate-Limit-Statistik zurückgesetzt")
 
@@ -282,5 +283,5 @@ def _render_bucket_stats(stats: Dict[str, Any]) -> None:
 
 
 def _format_rate_limit_timestamp(timestamp: float) -> str:
-    """Formatiert Unix-Zeitstempel fuer die kompakte Sidebar-Anzeige."""
+    """Formatiert Unix-Zeitstempel für die kompakte Sidebar-Anzeige."""
     return datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M:%S")
