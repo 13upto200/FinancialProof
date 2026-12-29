@@ -7,6 +7,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben / Fixed
+- NumPy auf Versionen vor 2.6 begrenzt: TensorFlow 2.22.1 lässt sich mit NumPy 2.6.0 nicht laden, dadurch fiel die Neural-Network-Analyse bei Neuinstallationen aus. / NumPy limited to versions before 2.6, because TensorFlow 2.22.1 cannot be imported with NumPy 2.6.0.
+
 ### Hinzugefügt / Added
 - **Pfad B Marketing, Discoverability & Governance Audit (2026-09-22)**:
   - **18-Punkte-Navigationsparität**: Vollständige wechselseitige 18-Punkte-Struktur- und Anker-Parität zwischen [`README.md`](README.md) und [`README_de.md`](README_de.md) mit dualen HTML-Ankern (`<a id="1-..."></a><a id="..."></a>`).
