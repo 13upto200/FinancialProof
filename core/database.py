@@ -455,7 +455,12 @@ class DatabaseManager:
     # ===== STRATEGIE OPERATIONEN =====
 
     def save_strategy(self, strategy: StrategyPreset) -> int:
-        """Speichert oder aktualisiert ein Analyse-Preset."""
+        """Speichert oder aktualisiert ein Analyse-Preset.
+
+        Mit ID wird genau dieses Preset geändert, auch sein Name. Ohne ID (oder wenn
+        es die ID nicht mehr gibt) entscheidet der Name, der über alle Asset-Typen
+        eindeutig ist.
+        """
         asset_type = strategy.asset_type.upper()
         rules_json = json.dumps(
             strategy.rules or {},
@@ -469,6 +474,16 @@ class DatabaseManager:
                     "UPDATE strategies SET is_active = 0 WHERE asset_type = ? AND name <> ?",
                     (asset_type, strategy.name),
                 )
+
+            if strategy.id is not None:
+                cursor = conn.execute(
+                    """UPDATE strategies
+                       SET name = ?, asset_type = ?, rules_json = ?, is_active = ?
+                       WHERE id = ?""",
+                    (strategy.name, asset_type, rules_json, int(strategy.is_active), strategy.id),
+                )
+                if cursor.rowcount:
+                    return strategy.id
 
             conn.execute(
                 """INSERT INTO strategies (name, asset_type, rules_json, is_active)

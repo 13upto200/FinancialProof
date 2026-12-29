@@ -227,3 +227,50 @@ def test_extract_current_rsi_uses_lowercase_column(strategy_context):
     assert engine._extract_current_rsi(df_lower) == pytest.approx(75.0)
     assert engine._extract_current_rsi(df_upper) == pytest.approx(50.0)
     assert engine._extract_current_rsi(df_empty) == pytest.approx(50.0)
+
+
+def _saved(manager, name, asset_type="STOCK", **kwargs):
+    return manager.save_preset(name=name, asset_type=asset_type, rules=None, **kwargs)
+
+
+def test_loaded_preset_is_renamed_in_place(strategy_context):
+    manager = strategy_context["manager"]
+    preset = _saved(manager, "Alt", is_active=True)
+
+    renamed = _saved(manager, "Neu", is_active=True, preset_id=preset.id)
+
+    assert (renamed.id, renamed.name, renamed.is_active) == (preset.id, "Neu", True)
+    assert [p.name for p in manager.list_presets()] == ["Neu"]
+
+
+@pytest.mark.parametrize("other_type", ["STOCK", "ETF"])
+def test_rename_to_a_taken_name_is_rejected(strategy_context, other_type):
+    manager = strategy_context["manager"]
+    _saved(manager, "Vergeben", other_type, is_active=True)
+    preset = _saved(manager, "Mein")
+    before = manager.list_presets()
+
+    with pytest.raises(strategy_context["rule_error"], match="Vergeben"):
+        _saved(manager, "Vergeben", is_active=True, preset_id=preset.id)
+
+    assert manager.list_presets() == before
+
+
+def test_active_preset_with_id_deactivates_only_its_own_type(strategy_context):
+    manager = strategy_context["manager"]
+    _saved(manager, "A", is_active=True)
+    _saved(manager, "E", "ETF", is_active=True)
+    preset = _saved(manager, "B")
+
+    _saved(manager, "B", is_active=True, preset_id=preset.id)
+
+    assert {p.name: p.is_active for p in manager.list_presets()} == {"A": False, "B": True, "E": True}
+
+
+def test_saving_a_meanwhile_deleted_preset_creates_it_again(strategy_context):
+    manager = strategy_context["manager"]
+    preset = _saved(manager, "Weg")
+    manager.delete_preset(preset.id)
+
+    assert _saved(manager, "Weg", preset_id=preset.id).name == "Weg"
+    assert len(manager.list_presets()) == 1

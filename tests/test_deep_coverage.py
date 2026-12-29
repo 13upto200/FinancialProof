@@ -95,6 +95,20 @@ class TestTechnicalIndicatorsExtended:
         expected_typ = (base_ohlcv["High"] + base_ohlcv["Low"] + base_ohlcv["Close"]) / 3
         np.testing.assert_allclose(vwap.values, expected_typ.values)
 
+    @pytest.mark.parametrize("missing", ["price", "volume"])
+    def test_vwap_ignores_incomplete_rows(self, missing):
+        price = pd.Series([10.0, 20.0, 11.0])
+        volume = pd.Series([100.0, 50.0, 300.0])
+        (price if missing == "price" else volume).iloc[1] = np.nan
+        vwap = TechnicalIndicators.vwap(price, price, price, volume)
+        np.testing.assert_allclose(vwap.values, [10.0, 10.0, 10.75])
+
+    @pytest.mark.parametrize("closes", [[np.nan] * 20, [np.nan, 5.0]])
+    def test_momentum_without_two_prices_has_no_rsi(self, closes):
+        state, rsi = TechnicalIndicators.get_momentum_state(pd.DataFrame({"Close": closes}))
+        assert state == "neutral"
+        assert np.isnan(rsi)
+
     def test_stochastic_calculation(self, base_ohlcv):
         stoch = TechnicalIndicators.stochastic(
             base_ohlcv["High"],

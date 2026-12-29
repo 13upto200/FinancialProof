@@ -168,6 +168,12 @@ class StrategyManager:
             is_active=is_active,
             preset_id=preset_id,
         )
+        if preset_id is not None:
+            existing = self.db.get_strategy_by_name(preset.name)
+            if existing is not None and existing.id != preset_id:
+                raise StrategyRuleError(
+                    f"Ein Preset '{preset.name}' gibt es schon ({existing.asset_type})"
+                )
         strategy_id = self.db.save_strategy(preset)
         return self.db.get_strategy(strategy_id)
 

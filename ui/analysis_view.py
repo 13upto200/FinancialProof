@@ -230,17 +230,22 @@ def _render_strategy_configurator(symbol: str):
             and st.button("Preset löschen", key=f"delete_strategy_preset_{symbol}")
         )
 
-    # Die Datenbank überschreibt bei gleichem Namen; das darf nicht unbemerkt passieren.
+    # Namen gelten über alle Asset-Typen; ohne diese Prüfung würde ein gleichnamiges
+    # Preset eines anderen Typs unbemerkt überschrieben.
     selected_id = selected_preset.id if selected_preset is not None else None
-    name_taken = any(
-        preset.name == preset_name.strip() and preset.id != selected_id
-        for preset in presets
+    same_name = next(
+        (
+            preset
+            for preset in (manager.list_presets() if save_pressed else [])
+            if preset.name == preset_name.strip() and preset.id != selected_id
+        ),
+        None,
     )
 
-    if save_pressed and name_taken:
+    if same_name is not None:
         st.error(
-            f"Ein Preset '{preset_name.strip()}' gibt es für {asset_type} schon. "
-            "Zum Ändern bitte unter 'Preset laden' auswählen."
+            f"Ein Preset '{same_name.name}' gibt es für {same_name.asset_type} schon. "
+            "Zum Ändern bitte dort unter 'Preset laden' auswählen."
         )
     elif save_pressed:
         rules_payload = {

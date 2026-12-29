@@ -867,7 +867,8 @@ def test_analysis_controls_strategy_configurator_activates_loaded_preset(monkeyp
 
 
 @pytest.mark.parametrize("loaded", ["Neu anlegen", "Anderes"])
-def test_strategy_configurator_does_not_overwrite_same_name(monkeypatch, loaded):
+@pytest.mark.parametrize("taken_type", ["STOCK", "ETF"])
+def test_strategy_configurator_does_not_overwrite_same_name(monkeypatch, loaded, taken_type):
     from core.strategy_manager import StrategyManager
 
     fake_st = FakeStreamlit()
@@ -881,10 +882,11 @@ def test_strategy_configurator_does_not_overwrite_same_name(monkeypatch, loaded)
         parse_rules = staticmethod(lambda raw: StrategyManager().parse_rules(None))
 
         def list_presets(self, asset_type=None, active_only=False):
-            return [
-                SimpleNamespace(id=1, name="Vorhanden", is_active=False, rules=None),
-                SimpleNamespace(id=2, name="Anderes", is_active=False, rules=None),
+            presets = [
+                SimpleNamespace(id=1, name="Vorhanden", asset_type=taken_type, is_active=False, rules=None),
+                SimpleNamespace(id=2, name="Anderes", asset_type="STOCK", is_active=False, rules=None),
             ]
+            return [p for p in presets if asset_type in (None, p.asset_type)]
 
         def save_preset(self, **kwargs):
             saved.append(kwargs)
@@ -897,6 +899,7 @@ def test_strategy_configurator_does_not_overwrite_same_name(monkeypatch, loaded)
     assert saved == []
     assert len(fake_st.error_messages) == 1
     assert "Vorhanden" in fake_st.error_messages[0]
+    assert taken_type in fake_st.error_messages[0]
 
 
 def test_analyzer_card_start_button_exposes_contextual_help(monkeypatch):

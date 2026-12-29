@@ -15,6 +15,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - Geändert: Wartende Aufträge werden in der Reihenfolge ihrer Anlage abgearbeitet. / Pending jobs are processed oldest first.
 - Geändert: Der Starter bevorzugt eine virtuelle Umgebung (`.venv` oder `venv`) im Programmordner. / The launcher prefers a local virtual environment.
 - Behoben: Beschädigte Datenbankeinträge brechen die Anzeige nicht mehr ab und werden protokolliert; fehlende Kurse und Konfidenzwerte erscheinen als „–“. / Damaged database entries no longer break the view; missing values are shown as “–”.
+- Behoben: Ein geladenes Preset lässt sich umbenennen, ohne dass eine Kopie entsteht; ein Name, den es schon gibt (auch bei einem anderen Asset-Typ), wird gemeldet statt überschrieben. / Renaming a loaded preset no longer leaves a copy; a name already in use, also for another asset type, is reported instead of overwritten.
 - Behoben: Presets lehnen `NaN` und unendliche Zahlen ab. / Presets reject `NaN` and infinite numbers.
 
 ### Behoben / Fixed

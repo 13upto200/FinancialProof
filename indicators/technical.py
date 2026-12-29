@@ -407,9 +407,10 @@ class TechnicalIndicators:
             Series mit VWAP-Werten
         """
         typical_price = (high + low + close) / 3
-        vol_cum = volume.cumsum()
-        vol_cum_safe = vol_cum.replace(0, np.nan)
-        vwap_series = (typical_price * volume).cumsum() / vol_cum_safe
+        # Zeilen ohne Kurs oder ohne Volumen zählen weder im Zähler noch im Nenner.
+        weights = volume.where(typical_price.notna(), 0).fillna(0)
+        vol_cum = weights.cumsum().replace(0, np.nan)
+        vwap_series = (typical_price.fillna(0) * weights).cumsum() / vol_cum
         return vwap_series.fillna(typical_price)
 
     # ===== KOMBINIERTE BERECHNUNGEN =====
@@ -559,6 +560,8 @@ class TechnicalIndicators:
             Ohne berechenbaren RSI ist der Wert NaN, nicht ein Ersatzwert.
         """
         if df is None or df.empty or 'Close' not in df.columns:
+            return ('neutral', float('nan'))
+        if df['Close'].notna().sum() < 2:
             return ('neutral', float('nan'))
         rsi = TechnicalIndicators.rsi(df['Close'])
         if rsi.empty or pd.isna(rsi.iloc[-1]):
