@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Finanz-Analyse Web-App mit ML-gestützter Marktanalyse"
 authors = [{ name = "Lukas Geiger", email = "kontakt@lukas-geiger-ai.de" }]
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"]
 readme = "README.md"
 keywords = [
@@ -28,15 +28,6 @@ keywords = [
     "python",
 ]
 
-[project.urls]
-Repository = "https://github.com/assistassets-ai/FinancialProof"
-Documentation = "https://github.com/assistassets-ai/FinancialProof#readme"
-Issues = "https://github.com/assistassets-ai/FinancialProof/issues"
-Notice = "https://github.com/assistassets-ai/FinancialProof/blob/master/NOTICE"
-"Third-Party Licenses" = "https://github.com/assistassets-ai/FinancialProof/blob/master/THIRD_PARTY_LICENSES.md"
-"Marketing Log" = "https://github.com/assistassets-ai/FinancialProof/blob/master/MARKETING-LOG.txt"
-"LLM Ready" = "https://github.com/assistassets-ai/FinancialProof/blob/master/llms.txt"
-
 dependencies = [
     "streamlit>=1.57.0,<2.0.0",
     "yfinance>=1.4.0,<2.0.0",
@@ -58,6 +49,15 @@ dependencies = [
     "cryptography>=48.0.0,<50.0.0",
     "python-dotenv>=1.2.2,<2.0.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/assistassets-ai/FinancialProof"
+Documentation = "https://github.com/assistassets-ai/FinancialProof#readme"
+Issues = "https://github.com/assistassets-ai/FinancialProof/issues"
+Notice = "https://github.com/assistassets-ai/FinancialProof/blob/master/NOTICE"
+"Third-Party Licenses" = "https://github.com/assistassets-ai/FinancialProof/blob/master/THIRD_PARTY_LICENSES.md"
+"Marketing Log" = "https://github.com/assistassets-ai/FinancialProof/blob/master/MARKETING-LOG.txt"
+"LLM Ready" = "https://github.com/assistassets-ai/FinancialProof/blob/master/llms.txt"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5"]
