@@ -367,6 +367,10 @@ class TestStrategyManagerBounds:
 # ==========================================
 
 class TestLauncherEnvironment:
+    @pytest.fixture(autouse=True)
+    def _ohne_benutzerprofil(self, monkeypatch):
+        monkeypatch.delenv("LOCALAPPDATA", raising=False)
+
     def test_launcher_checks_local_venv(self, tmp_path):
         fake_venv_scripts = tmp_path / ".venv" / "Scripts"
         fake_venv_scripts.mkdir(parents=True)
