@@ -13,7 +13,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Analyse-Regelwerk, Korrelationssicht und robustere Auswertung
 - Neu: Analyse-Presets lassen sich im Analyse-Tab anlegen, laden, aktivieren und löschen. Sie bewerten historische Muster und geben keine Kauf- oder Verkaufsempfehlung. / Analysis presets can be created, loaded, activated and deleted in the analysis tab.
-- Neu: Berechnung einer historischen Korrelationsmatrix (`analysis/correlation/`) samt Ansicht (`ui/correlation_view.py`). Beides ist noch nicht in die App eingebunden. / Historical correlation matrix and view, not yet wired into the app.
+- Neu: Berechnung einer historischen Korrelationsmatrix (`analysis/correlation/`) samt Ansicht (`ui/correlation_view.py`). / Historical correlation matrix and view.
 - Neu: Indikatoren `ROC`, `OBV` und `VWAP` in `TechnicalIndicators.calculate_all`; `VWAP` verträgt Zeiträume ohne Volumen. / New `ROC`, `OBV` and `VWAP` indicators.
 - Neu: Sprachvertrag `locales/contract.json` mit Rückfallkette aktuelle Sprache → Englisch → Deutsch → Schlüssel. / Language contract with fallback chain.
 - Geändert: Wartende Aufträge werden in der Reihenfolge ihrer Anlage abgearbeitet. / Pending jobs are processed oldest first.
