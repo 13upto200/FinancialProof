@@ -17,6 +17,7 @@ from ui.sidebar import render_sidebar, render_sidebar_settings
 from ui.chart_view import render_chart_view
 from ui.analysis_view import render_analysis_view
 from ui.job_queue import render_job_queue
+from ui.correlation_view import render_watchlist_correlation, tr
 from ui.disclaimer_widget import ensure_acknowledged
 
 configure_logging()
@@ -96,10 +97,11 @@ def main():
     _render_header(symbol, info, data)
 
     # Tabs für verschiedene Ansichten
-    tab_chart, tab_analysis, tab_jobs = st.tabs([
+    tab_chart, tab_analysis, tab_jobs, tab_correlation = st.tabs([
         f"📊 {texts.TAB_CHART}",
         f"🧠 {texts.TAB_ANALYSIS}",
-        f"📋 {texts.TAB_JOBS}"
+        f"📋 {texts.TAB_JOBS}",
+        f"🔗 {tr.t('analysis.correlation.tab')}",
     ])
 
     with tab_chart:
@@ -110,6 +112,9 @@ def main():
 
     with tab_jobs:
         render_job_queue()
+
+    with tab_correlation:
+        render_watchlist_correlation(symbol, data, period)
 
 
 def _render_header(symbol: str, info: dict, data):

@@ -11,8 +11,8 @@ Anlageempfehlungen.
 |---|---|
 | Eingabe | Mapping `Symbol -> adjusted-close-Serie` oder DataFrame mit einer Spalte je Symbol |
 | Rendite | einfache prozentuale Änderung; keine Vorwärtsauffüllung |
-| Fenster | standardmäßig die letzten 252 Preisbeobachtungen; kleineres Fenster explizit konfigurierbar |
-| Fehlwerte | paarweise vollständige Renditebeobachtungen; keine erfundenen Kurse |
+| Fenster | je Paar die letzten 252 gemeinsamen Preisbeobachtungen; kleineres Fenster explizit konfigurierbar |
+| Fehlwerte | je Paar erst auf gemeinsame Tage ausrichten, dann Fenster, dann Renditen; keine erfundenen Kurse |
 | Mindestmenge | standardmäßig 30 Beobachtungen je Paar; darunter `NaN` statt Scheingenauigkeit |
 | Maß | Pearson, alternativ Spearman für eine robuste Rangsicht |
 | Darstellung | symmetrische Matrix mit neutraler Legende und Beobachtungsmetadaten |

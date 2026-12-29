@@ -18,5 +18,33 @@
   "analysis.correlation.disclaimer": {
     "de": "Nur historische, deskriptive Korrelationssicht — keine Anlageberatung.",
     "en": "Descriptive historical correlation view — not investment advice."
+  },
+  "analysis.correlation.tab": {
+    "de": "Korrelation",
+    "en": "Correlation"
+  },
+  "analysis.correlation.need_two": {
+    "de": "Für die Korrelationssicht braucht es mindestens zwei Symbole. Füge in der Sidebar ein weiteres zur Watchlist hinzu.",
+    "en": "The correlation view needs at least two symbols. Add another one to the watchlist in the sidebar."
+  },
+  "analysis.correlation.no_data": {
+    "de": "Für die Korrelationssicht liegen keine verwertbaren Kurse vor.",
+    "en": "No usable prices are available for the correlation view."
+  },
+  "analysis.correlation.parameters": {
+    "de": "Renditen je Paar: {lowest} bis {highest} · Fenster: höchstens {window} gemeinsame Tage · Mindestzahl je Paar: {minimum} · Methode: {method}",
+    "en": "Returns per pair: {lowest} to {highest} · window: at most {window} common days · minimum per pair: {minimum} · method: {method}"
+  },
+  "analysis.correlation.score": {
+    "de": "Unabhängigkeit der Bewegungen",
+    "en": "Independence of movements"
+  },
+  "analysis.correlation.score_help": {
+    "de": "1 = die Renditen der Paare bewegen sich unabhängig voneinander, 0 = eng gekoppelt. Gegenläufige Paare zählen wie gleichlaufende. Kein Ranking.",
+    "en": "1 = the returns of the pairs move independently, 0 = closely coupled. Pairs moving in opposite directions count like pairs moving together. Not a ranking."
+  },
+  "analysis.correlation.too_short": {
+    "de": "Für diese Ansicht sind mindestens {minimum} gemeinsame Tagesrenditen je Paar nötig. Wähle in der Sidebar einen längeren Zeitraum.",
+    "en": "This view needs at least {minimum} common daily returns per pair. Choose a longer period in the sidebar."
   }
 }

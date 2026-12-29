@@ -47,4 +47,4 @@ def test_render_correlation_view_is_descriptive_and_uses_contract(monkeypatch):
     assert report.matrix.loc["AAA", "BBB"] == 1.0
     assert fake.frames
     assert "keine Anlageberatung" in fake.captions[0]
-    assert fake.metrics[0][0] == "Deskriptiver Diversifikationshinweis"
+    assert fake.metrics[0][0] == "Unabhängigkeit der Bewegungen"
